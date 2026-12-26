@@ -1,0 +1,19 @@
+{
+  "name": "ushd",
+  "private": true,
+  "version": "0.1.0",
+  "description": "USHD — Learn English Through Adventure. Free English learning platform for beginners (A0-A1).",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w apps/web",
+    "dev:api": "npm run start:dev -w apps/api",
+    "build": "npm run build -w apps/web && npm run build -w apps/api",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "npm run db:migrate -w apps/api",
+    "db:seed": "npm run db:seed -w apps/api",
+    "test": "npm run test -w apps/api",
+    "test:i18n": "npm run test:i18n -w apps/web"
+  }
+}

@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ushd-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ushd
+      POSTGRES_PASSWORD: ushd_dev_password
+      POSTGRES_DB: ushd
+    ports:
+      - "5433:5432"
+    volumes:
+      - ushd-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ushd -d ushd"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ushd-pgdata:
