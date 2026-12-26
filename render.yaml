@@ -1,18 +1,14 @@
-# USHD — Render blueprint (backend API + managed Postgres)
+# USHD — Render blueprint (backend API only)
 #
+# Database: Neon (free serverless Postgres) — created separately at neon.tech.
 # Deploy:
-#   1. Push this repo to GitHub.
-#   2. Render Dashboard → New → Blueprint → select the repo.
-#      Render reads this file and creates the database + web service.
-#   3. After creation, set CORS_ORIGIN to your Vercel URL
-#      (e.g. https://ushd-web.vercel.app) and redeploy.
-#   4. Seed the database once (see README → Deployment).
-
-databases:
-  - name: ushd-db
-    databaseName: ushd
-    user: ushd
-    plan: free
+#   1. Create a Neon project, copy the connection string.
+#   2. Push this repo to GitHub.
+#   3. Render Dashboard → New → Blueprint → select the repo.
+#   4. When prompted (or after creation), set env vars:
+#        DATABASE_URL = your Neon connection string
+#        CORS_ORIGIN  = your Vercel URL (e.g. https://ushd-web.vercel.app)
+#   5. Seed the database once (see README → Deployment).
 
 services:
   - type: web
@@ -33,16 +29,15 @@ services:
         value: "20"
       - key: NODE_ENV
         value: production
+      # Paste your Neon connection string in the Render dashboard.
       - key: DATABASE_URL
-        fromDatabase:
-          name: ushd-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 7d
       # TODO: replace with your Vercel frontend URL after first deploy.
       - key: CORS_ORIGIN
-        value: https://your-app.vercel.app
+        sync: false
       - key: AI_PROVIDER
         value: none

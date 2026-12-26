@@ -108,29 +108,33 @@ blueprint deploy). Estimated setup: ~15 minutes of clicking.
 
 **1. Push the repo to GitHub** (Render + Vercel both deploy from Git).
 
-**2. Backend on Render**
+**2. Create a Neon database** (free serverless Postgres — Render's free tier
+allows only one managed DB per account):
+
+1. Sign up at [neon.tech](https://neon.tech) → **New Project** → copy the
+   connection string (starts with `postgresql://`).
+
+**3. Backend on Render**
 
 1. Render Dashboard → **New → Blueprint** → connect the repo. Render reads
-   `render.yaml` and creates `ushd-api` (web service) + `ushd-db` (Postgres).
-2. Wait for the first deploy to go live — check `https://ushd-api.onrender.com/api/docs`
-   (Swagger UI). Free-tier services cold-start in ~30–60 s on first request.
-3. In the `ushd-api` service → **Environment**, set:
+   `render.yaml` and creates the `ushd-api` web service.
+2. When the blueprint asks for secrets (or afterwards in **Environment**), set:
+   - `DATABASE_URL` = your Neon connection string
    - `CORS_ORIGIN` = your Vercel URL, e.g. `https://ushd-web.vercel.app`
-   - `AI_PROVIDER` = `none` (default fallback tutor) or `http` + `AI_API_KEY` etc.
    - `JWT_SECRET` is auto-generated — no action needed.
-4. `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGIN` are wired by the blueprint;
-   migrations run automatically on boot (`prisma migrate deploy` in the start
+3. Wait for the deploy to go live — check `https://ushd-api.onrender.com/api/docs`
+   (Swagger UI). Free-tier services cold-start in ~30–60 s on first request.
+4. Migrations run automatically on boot (`prisma migrate deploy` in the start
    command — free tier has no pre-deploy step).
 
 **3. Seed the production database once**
 
-From your machine, with the prod `DATABASE_URL` (Render dashboard →
-`ushd-db` → Connections → Internal/External URL; use the **external** one):
+From your machine, with your Neon connection string:
 
 ```bash
 cd apps/api
-DATABASE_URL="postgresql://...external-url..." npx prisma migrate deploy
-DATABASE_URL="postgresql://...external-url..." npm run prisma:seed
+DATABASE_URL="postgresql://...your-neon-string..." npx prisma migrate deploy
+DATABASE_URL="postgresql://...your-neon-string..." npm run prisma:seed
 ```
 
 This creates the admin account (`admin@ushd.app` / `admin12345` — **change it
