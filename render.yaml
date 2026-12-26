@@ -24,9 +24,9 @@ services:
     buildCommand: >-
       npm ci --include=dev &&
       npm run build -w apps/api
-    # Runs migrations against the managed DB before each deploy.
-    preDeployCommand: cd apps/api && npx prisma migrate deploy
-    startCommand: node apps/api/dist/src/main
+    # NOTE: free tier has no preDeployCommand — migrations run at boot instead
+    # (prisma migrate deploy is idempotent).
+    startCommand: cd apps/api && npx prisma migrate deploy && node dist/src/main
     healthCheckPath: /api/docs-json
     envVars:
       - key: NODE_VERSION

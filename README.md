@@ -118,8 +118,9 @@ blueprint deploy). Estimated setup: ~15 minutes of clicking.
    - `CORS_ORIGIN` = your Vercel URL, e.g. `https://ushd-web.vercel.app`
    - `AI_PROVIDER` = `none` (default fallback tutor) or `http` + `AI_API_KEY` etc.
    - `JWT_SECRET` is auto-generated — no action needed.
-4. `DATABASE_URL`, migrations (`preDeployCommand`), and `JWT_SECRET` are wired
-   by the blueprint automatically.
+4. `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGIN` are wired by the blueprint;
+   migrations run automatically on boot (`prisma migrate deploy` in the start
+   command — free tier has no pre-deploy step).
 
 **3. Seed the production database once**
 
@@ -154,7 +155,8 @@ after first login**) and the demo student (`demo@ushd.app` / `student123`).
 
 If not using the blueprint: deploy `apps/api` as a Node web service
 (build `npm ci --include=dev && npm run build -w apps/api`, start
-`node apps/api/dist/src/main`, pre-deploy `cd apps/api && npx prisma migrate deploy`)
+`node apps/api/dist/src/main`, with migrations at boot:
+`cd apps/api && npx prisma migrate deploy && node dist/src/main`)
 and set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `AI_PROVIDER` manually.
 
 ### Docker (self-host)
