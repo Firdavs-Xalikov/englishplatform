@@ -548,6 +548,8 @@ export default {
     mastery: 'Mahorat',
     gaps: 'Bilim bo‘shliqlari',
     otherLevel: 'Boshqa darajalar',
+    remaining: '{{count}} ta dars qoldi',
+    minutes: 'daq',
     noContent: '{{level}} darajasi uchun kontent hali yo‘q — u ishlab chiqilmoqda.',
     inDevelopment: 'Ishlab chiqilmoqda',
     reasons: {

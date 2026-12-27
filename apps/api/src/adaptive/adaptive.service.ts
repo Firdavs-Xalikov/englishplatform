@@ -14,7 +14,8 @@ import { prerequisitesOf } from './prereqs';
 export const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Level = (typeof LEVELS)[number];
 
-/** World order -> CEFR level for the seeded curriculum. */
+/** Legacy single course covers A0–A1; world order maps to its level there. */
+const LEGACY_COURSE_LEVEL = 'A0-A1';
 const WORLD_LEVEL: Record<number, Level> = {
   1: 'A0',
   2: 'A1',
@@ -26,6 +27,20 @@ const WORLD_LEVEL: Record<number, Level> = {
 
 export function isValidLevel(level: string): level is Level {
   return (LEVELS as readonly string[]).includes(level);
+}
+
+/** CEFR level of a world: dedicated courses use course.level; the legacy
+ *  A0–A1 course keeps the historical world-order mapping. */
+export function levelOfWorld(w: {
+  order: number;
+  course?: { level?: string | null } | null;
+}): Level {
+  const cl = w.course?.level;
+  if (cl === LEGACY_COURSE_LEVEL) {
+    return WORLD_LEVEL[w.order] ?? 'A1';
+  }
+  if (cl && isValidLevel(cl)) return cl;
+  return 'A1';
 }
 
 interface LessonTopics {
@@ -355,23 +370,31 @@ export class AdaptiveService {
     // 3. next incomplete lesson at the user's level
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     const level = (user?.level ?? 'A0') as Level;
-    const worldOrders = Object.entries(WORLD_LEVEL)
-      .filter(([, l]) => l === level)
-      .map(([o]) => Number(o));
+    const scopeWorlds = await this.prisma.world.findMany({
+      where: { status: 'PUBLISHED', course: { status: 'PUBLISHED' } },
+      orderBy: [{ course: { order: 'asc' } }, { order: 'asc' }],
+      include: { course: { select: { level: true } } },
+    });
+    const levelWorldIds = scopeWorlds
+      .filter((w) => levelOfWorld(w) === level)
+      .map((w) => w.id);
+    const worldPos = new Map(scopeWorlds.map((w, i) => [w.id, i]));
     const done = new Set(
       progress.filter((p) => p.status === 'COMPLETED').map((p) => p.lessonId),
     );
-
-    const nextLesson = await this.prisma.lesson.findFirst({
+    const candidates = await this.prisma.lesson.findMany({
       where: {
         status: 'PUBLISHED',
-        world: {
-          order: { in: worldOrders.length ? worldOrders : [1, 2, 3, 4, 5, 6] },
-        },
+        worldId: { in: levelWorldIds.length ? levelWorldIds : scopeWorlds.map((w) => w.id) },
         id: { notIn: [...done] },
       },
-      orderBy: [{ world: { order: 'asc' } }, { order: 'asc' }],
     });
+    candidates.sort(
+      (a, b) =>
+        (worldPos.get(a.worldId) ?? 0) - (worldPos.get(b.worldId) ?? 0) ||
+        a.order - b.order,
+    );
+    const nextLesson = candidates[0];
     if (nextLesson) {
       return {
         kind: 'LESSON',
@@ -392,6 +415,28 @@ export class AdaptiveService {
     };
   }
 
+  /** CEFR level catalog with real published-lesson counts per level. */
+  async levelCatalog() {
+    const worlds = await this.prisma.world.findMany({
+      where: { status: 'PUBLISHED', course: { status: 'PUBLISHED' } },
+      include: {
+        course: { select: { level: true } },
+        _count: { select: { lessons: { where: { status: 'PUBLISHED' } } } },
+      },
+    });
+    const counts: Record<string, number> = {};
+    for (const w of worlds) {
+      const lv = levelOfWorld(w);
+      counts[lv] = (counts[lv] ?? 0) + w._count.lessons;
+    }
+    return LEVELS.map((level) => ({
+      level,
+      status: 'AVAILABLE',
+      hasContent: (counts[level] ?? 0) > 0,
+      lessonCount: counts[level] ?? 0,
+    }));
+  }
+
   /** Personalized roadmap for the user's selected level. */
   async getRoadmap(userId: string, lang = 'en') {
     const [user, worlds, masteryRows, reviews] = await Promise.all([
@@ -401,7 +446,7 @@ export class AdaptiveService {
       }),
       this.prisma.world.findMany({
         where: { status: 'PUBLISHED', course: { status: 'PUBLISHED' } },
-        orderBy: { order: 'asc' },
+        orderBy: [{ course: { order: 'asc' } }, { order: 'asc' }],
         include: {
           course: true,
           lessons: {
@@ -432,7 +477,7 @@ export class AdaptiveService {
     );
 
     const modules = worlds.map((w) => {
-      const wLevel = WORLD_LEVEL[w.order] ?? 'A1';
+      const wLevel = levelOfWorld(w);
       return {
         worldId: w.id,
         slug: w.slug,
@@ -450,6 +495,7 @@ export class AdaptiveService {
             order: l.order,
             type: l.type,
             title: lt?.title ?? l.slug,
+            estimatedMinutes: l.estimatedMinutes,
             completed: doneIds.has(l.id),
             topicMastery: mRow?.score ?? null,
             topicCategory: mRow ? masteryCategory(mRow.score) : null,
@@ -458,10 +504,14 @@ export class AdaptiveService {
       };
     });
 
+    const contentAvailable = modules.some(
+      (m) => m.inSelectedLevel && m.lessons.length > 0,
+    );
+
     return {
       level,
       available: isValidLevel(level),
-      contentAvailable: LEVELS.indexOf(level) <= LEVELS.indexOf('A1'),
+      contentAvailable,
       interests: user?.profile?.interests ?? [],
       lessonDurationMinutes: user?.profile?.lessonDurationMinutes ?? 10,
       modules,

@@ -548,6 +548,8 @@ export default {
     mastery: 'Mastery',
     gaps: 'Knowledge gaps',
     otherLevel: 'Other levels',
+    remaining: '{{count}} lessons remaining',
+    minutes: 'min',
     noContent: 'No content available for {{level}} yet — it is in development.',
     inDevelopment: 'In development',
     reasons: {

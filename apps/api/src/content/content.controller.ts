@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../common/decorators';
 import { PrismaService } from '../prisma/prisma.service';
 import { pick, pickJson } from './i18n.util';
+import { levelOfWorld } from '../adaptive/adaptive.service';
 
 const SECRET_KEYS = new Set([
   'solution',
@@ -320,22 +321,14 @@ export class ContentController {
     const worlds = await this.prisma.world.findMany({
       where: { status: 'PUBLISHED', course: { status: 'PUBLISHED' } },
       include: {
+        course: { select: { level: true } },
         _count: { select: { lessons: { where: { status: 'PUBLISHED' } } } },
       },
-      orderBy: { order: 'asc' },
+      orderBy: [{ course: { order: 'asc' } }, { order: 'asc' }],
     });
-    // world order -> level (mirrors adaptive module mapping)
-    const WORLD_LEVEL: Record<number, string> = {
-      1: 'A0',
-      2: 'A1',
-      3: 'A1',
-      4: 'A1',
-      5: 'A1',
-      6: 'A1',
-    };
     const perLevel: Record<string, number> = {};
     for (const w of worlds) {
-      const lv = WORLD_LEVEL[w.order] ?? 'A1';
+      const lv = levelOfWorld(w);
       perLevel[lv] = (perLevel[lv] ?? 0) + w._count.lessons;
     }
     const LEVEL_META: Record<string, { objectives: string[] }> = {

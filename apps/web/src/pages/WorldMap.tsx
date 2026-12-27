@@ -40,14 +40,24 @@ export function WorldMap() {
       )}
 
       <div className="space-y-10">
-        {data.worlds.map((w: any) => {
+        {(() => {
+          let lastLevel = '';
+          return data.worlds.map((w: any, wi: number) => {
           const worldLevel = w.courseLevel ?? 'A1';
           const isUserLevelWorld = worldLevel.includes(userLevel) || userLevel.includes(worldLevel);
+          const showLevelHeader = worldLevel !== lastLevel;
+          lastLevel = worldLevel;
           return (
             <section key={w.id}>
+              {showLevelHeader && (
+                <div className="flex items-center gap-3 mb-6 mt-4 first:mt-0">
+                  <span className="badge bg-primary-600 text-white text-sm px-3 py-1 font-bold">{worldLevel === 'A0-A1' ? 'A0–A1' : worldLevel}</span>
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+                </div>
+              )}
               <div className="flex items-center gap-3 mb-4">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${isUserLevelWorld ? 'bg-primary-600 text-white' : 'bg-slate-300 dark:bg-slate-600 text-slate-500'}`}>
-                  {w.order}
+                  {wi + 1}
                 </div>
                 <div>
                   <h2 className="font-bold text-lg flex items-center gap-2">
@@ -93,7 +103,8 @@ export function WorldMap() {
               </div>
             </section>
           );
-        })}
+          });
+        })()}
       </div>
 
       <div className="card mt-10 p-5 flex items-center gap-3 text-sm text-slate-500">

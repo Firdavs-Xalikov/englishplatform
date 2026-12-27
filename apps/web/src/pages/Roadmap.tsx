@@ -44,6 +44,17 @@ export function Roadmap() {
             {t('roadmap.level')}: <b>{roadmap.level}</b>
             {!roadmap.contentAvailable && <span className="ml-2 text-amber-600 text-sm">({t('roadmap.inDevelopment')})</span>}
           </p>
+          {(() => {
+            const levelModules = roadmap.modules.filter((m: any) => m.inSelectedLevel);
+            const total = levelModules.reduce((s: number, m: any) => s + m.lessons.length, 0);
+            const done = levelModules.reduce((s: number, m: any) => s + m.lessons.filter((l: any) => l.completed).length, 0);
+            const mins = levelModules.reduce((s: number, m: any) => s + m.lessons.filter((l: any) => !l.completed).reduce((a: number, l: any) => a + (l.estimatedMinutes ?? 0), 0), 0);
+            return total > 0 ? (
+              <p className="text-xs text-slate-400 mt-1">
+                {t('roadmap.remaining', { count: total - done })} · ~{mins} {t('roadmap.minutes')}
+              </p>
+            ) : null;
+          })()}
         </div>
         {next && (
           <Link to={nextHref} className="btn-primary">
@@ -107,6 +118,7 @@ export function Roadmap() {
                   <div className="font-semibold text-sm truncate">{l.title}</div>
                   <div className="text-xs text-slate-400">
                     {l.type}
+                    {l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ''}
                     {l.topicMastery != null && ` · ${t('roadmap.mastery')}: ${l.topicMastery}%`}
                   </div>
                 </div>

@@ -133,8 +133,8 @@ export class GamificationController {
   @Get('world')
   async world(@CurrentUser() user: AuthUser, @Query('lang') lang = 'en') {
     const worlds = await this.prisma.world.findMany({
-      where: { status: 'PUBLISHED' },
-      orderBy: { order: 'asc' },
+      where: { status: 'PUBLISHED', course: { status: 'PUBLISHED' } },
+      orderBy: [{ course: { order: 'asc' } }, { order: 'asc' }],
       include: {
         course: true,
         lessons: {

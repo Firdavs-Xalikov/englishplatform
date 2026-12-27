@@ -548,6 +548,8 @@ export default {
     mastery: 'Мастерство',
     gaps: 'Пробелы в знаниях',
     otherLevel: 'Другие уровни',
+    remaining: 'Осталось уроков: {{count}}',
+    minutes: 'мин',
     noContent: 'Контент для уровня {{level}} пока недоступен — он в разработке.',
     inDevelopment: 'В разработке',
     reasons: {

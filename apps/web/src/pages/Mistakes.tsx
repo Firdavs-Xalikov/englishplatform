@@ -4,7 +4,8 @@ import api from '../lib/api';
 import { AlertCircle, Check } from 'lucide-react';
 
 export function Mistakes() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const qc = useQueryClient();
   const { data: mistakes, isLoading } = useQuery({
     queryKey: ['mistakes'],
@@ -45,7 +46,7 @@ export function Mistakes() {
                       {m.correctAnswer ?? '—'}
                     </div>
                   </div>
-                  {m.explanation && <p className="text-sm text-slate-500 mt-2">{t('mistakes.explanation')}: {m.explanation}</p>}
+                  {m.explanation && <p className="text-sm text-slate-500 mt-2">{t('mistakes.explanation')}: {typeof m.explanation === 'object' ? (m.explanation[lang] ?? m.explanation.en ?? '') : m.explanation}</p>}
                 </div>
                 <button onClick={() => resolve.mutate(m.id)} className="btn-secondary !py-1.5 !px-3 text-sm shrink-0">
                   <Check size={14} /> {t('mistakes.resolve')}

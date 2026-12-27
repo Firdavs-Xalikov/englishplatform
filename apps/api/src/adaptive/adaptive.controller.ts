@@ -17,12 +17,7 @@ export class AdaptiveController {
 
   @Get('levels')
   levels() {
-    return LEVELS.map((level) => ({
-      level,
-      // all levels selectable; only A0/A1 have dedicated content today
-      status: 'AVAILABLE',
-      hasContent: level === 'A0' || level === 'A1',
-    }));
+    return this.adaptive.levelCatalog();
   }
 
   @Get('mastery')

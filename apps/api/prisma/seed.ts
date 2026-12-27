@@ -4,6 +4,8 @@ import { VOCAB } from './seed/vocab-data';
 import { GRAMMAR } from './seed/grammar-data';
 import { FACTS } from './seed/facts-data';
 import { PREREQUISITES } from '../src/adaptive/prereqs';
+import { EXTRA_COURSES } from './seed/curriculum';
+import type { WorldSpec } from './seed/lib';
 
 const prisma = new PrismaClient();
 
@@ -149,24 +151,6 @@ function vocabMcq(wordEn: string, catDistractors: string[], direction: 'en2ui' |
 }
 
 // ---------- lesson specs ----------
-interface LessonSpec {
-  slug: string;
-  order: number;
-  type?: 'LESSON' | 'CHECKPOINT';
-  title: [string, string, string];
-  desc?: [string, string, string];
-  grammar?: string; // grammar topic slug
-  vocab?: string[]; // vocab words to attach
-  exercises: any[];
-}
-interface WorldSpec {
-  slug: string;
-  order: number;
-  title: [string, string, string];
-  desc: [string, string, string];
-  lessons: LessonSpec[];
-}
-
 const WORLDS: WorldSpec[] = [
   {
     slug: 'beginner-island',
@@ -617,6 +601,64 @@ const WORLDS: WorldSpec[] = [
 ];
 
 // ---------- seed main ----------
+
+async function seedWorlds(courseId: string, worlds: WorldSpec[]) {
+  for (const ws of worlds) {
+    const world = await prisma.world.upsert({
+      where: { courseId_slug: { courseId, slug: ws.slug } },
+      update: {},
+      create: {
+        courseId,
+        slug: ws.slug,
+        order: ws.order,
+        title: T(...ws.title),
+        description: T(...ws.desc),
+        status: 'PUBLISHED',
+      },
+    });
+
+    for (const ls of ws.lessons) {
+      const lesson = await prisma.lesson.upsert({
+        where: { worldId_slug: { worldId: world.id, slug: ls.slug } },
+        update: {},
+        create: {
+          worldId: world.id,
+          slug: ls.slug,
+          order: ls.order,
+          type: ls.type ?? 'LESSON',
+          status: 'PUBLISHED',
+          estimatedMinutes: ls.exercises.length * 2 + 3,
+          xpReward: ls.type === 'CHECKPOINT' ? 50 : 20,
+          coinReward: ls.type === 'CHECKPOINT' ? 15 : 5,
+          translations: { create: L(...ls.title).map((t, i) => ({ ...t, description: ls.desc ? L(...ls.desc)[i].description : t.title })) },
+        },
+      });
+
+      // exercises (delete + recreate for idempotency simplicity on fresh DB)
+      await prisma.exercise.deleteMany({ where: { lessonId: lesson.id } });
+      for (const [i, ex] of ls.exercises.entries()) {
+        await prisma.exercise.create({
+          data: { ...ex, lessonId: lesson.id, order: i },
+        });
+      }
+
+      // vocab links
+      if (ls.vocab) {
+        for (const w of ls.vocab) {
+          const v = await prisma.vocabulary.findFirst({ where: { word: w } });
+          if (v) {
+            await prisma.lessonVocabulary.upsert({
+              where: { lessonId_vocabularyId: { lessonId: lesson.id, vocabularyId: v.id } },
+              create: { lessonId: lesson.id, vocabularyId: v.id },
+              update: {},
+            });
+          }
+        }
+      }
+    }
+  }
+}
+
 async function main() {
   console.log('Seeding USHD database...');
 
@@ -667,61 +709,28 @@ async function main() {
     },
   });
 
-  // worlds + lessons
-  for (const ws of WORLDS) {
-    const world = await prisma.world.upsert({
-      where: { courseId_slug: { courseId: course.id, slug: ws.slug } },
+  // worlds + lessons (legacy A0-A1 course)
+  await seedWorlds(course.id, WORLDS);
+
+  // additional level courses A2-C2 (grammar studio + thematic units)
+  const levelCourseIds = new Map<string, string>();
+  for (const cs of EXTRA_COURSES) {
+    const c = await prisma.course.upsert({
+      where: { slug: cs.slug },
       update: {},
       create: {
-        courseId: course.id,
-        slug: ws.slug,
-        order: ws.order,
-        title: T(...ws.title),
-        description: T(...ws.desc),
+        slug: cs.slug,
+        level: cs.level,
+        order: cs.order,
+        title: T(...cs.title),
+        description: T(...cs.desc),
         status: 'PUBLISHED',
       },
     });
-
-    for (const ls of ws.lessons) {
-      const lesson = await prisma.lesson.upsert({
-        where: { worldId_slug: { worldId: world.id, slug: ls.slug } },
-        update: {},
-        create: {
-          worldId: world.id,
-          slug: ls.slug,
-          order: ls.order,
-          type: ls.type ?? 'LESSON',
-          status: 'PUBLISHED',
-          estimatedMinutes: ls.exercises.length * 2 + 3,
-          xpReward: ls.type === 'CHECKPOINT' ? 50 : 20,
-          coinReward: ls.type === 'CHECKPOINT' ? 15 : 5,
-          translations: { create: L(...ls.title).map((t, i) => ({ ...t, description: ls.desc ? L(...ls.desc)[i].description : t.title })) },
-        },
-      });
-
-      // exercises (delete + recreate for idempotency simplicity on fresh DB)
-      await prisma.exercise.deleteMany({ where: { lessonId: lesson.id } });
-      for (const [i, ex] of ls.exercises.entries()) {
-        await prisma.exercise.create({
-          data: { ...ex, lessonId: lesson.id, order: i },
-        });
-      }
-
-      // vocab links
-      if (ls.vocab) {
-        for (const w of ls.vocab) {
-          const v = await prisma.vocabulary.findFirst({ where: { word: w } });
-          if (v) {
-            await prisma.lessonVocabulary.upsert({
-              where: { lessonId_vocabularyId: { lessonId: lesson.id, vocabularyId: v.id } },
-              create: { lessonId: lesson.id, vocabularyId: v.id },
-              update: {},
-            });
-          }
-        }
-      }
-    }
+    levelCourseIds.set(cs.level, c.id);
+    await seedWorlds(c.id, cs.worlds);
   }
+
 
   // grammar topics
   for (const g of GRAMMAR) {
@@ -1015,6 +1024,59 @@ async function main() {
               isCorrect: text === q.solution,
               order: j,
             })),
+          },
+        },
+      });
+    }
+  }
+
+  // level exams generated from grammar topic common-mistake data
+  const LEVEL_EXAMS: { slug: string; level: string; courseLevel?: string; title: [string, string, string] }[] = [
+    { slug: 'a0-foundation', level: 'A0', title: ['A0 Foundation Assessment', 'Базовая проверка A0', 'A0 asosiy baholash'] },
+    { slug: 'a2-final', level: 'A2', courseLevel: 'A2', title: ['A2 Elementary Examination', 'Экзамен A2 Elementary', 'A2 Elementary imtihoni'] },
+    { slug: 'b1-final', level: 'B1', courseLevel: 'B1', title: ['B1 Intermediate Examination', 'Экзамен B1 Intermediate', 'B1 Intermediate imtihoni'] },
+    { slug: 'b2-final', level: 'B2', courseLevel: 'B2', title: ['B2 Upper-Intermediate Examination', 'Экзамен B2 Upper-Intermediate', 'B2 Upper-Intermediate imtihoni'] },
+    { slug: 'c1-final', level: 'C1', courseLevel: 'C1', title: ['C1 Advanced Examination', 'Экзамен C1 Advanced', 'C1 Advanced imtihoni'] },
+    { slug: 'c2-final', level: 'C2', courseLevel: 'C2', title: ['C2 Proficiency Examination', 'Экзамен C2 Proficiency', 'C2 Proficiency imtihoni'] },
+  ];
+  for (const le of LEVEL_EXAMS) {
+    const topics = GRAMMAR.filter((g) => g.level === le.level);
+    const mistakes: { right: string; wrong: string }[] = [];
+    for (const g of topics) {
+      const en = g.translations.find((t) => t.lang === 'en') ?? g.translations[0];
+      for (const m of en.commonMistakes ?? []) mistakes.push({ right: m.right, wrong: m.wrong });
+    }
+    if (!mistakes.length) continue;
+    const pool = [...new Set(mistakes.flatMap((m) => [m.right, m.wrong]))];
+    const picked = [...mistakes].sort(() => Math.random() - 0.5).slice(0, 12);
+    const exam = await prisma.exam.upsert({
+      where: { slug: le.slug },
+      update: {},
+      create: {
+        slug: le.slug,
+        level: le.level,
+        title: T(...le.title),
+        status: 'PUBLISHED',
+        courseId: le.courseLevel ? levelCourseIds.get(le.courseLevel) : course.id,
+      },
+    });
+    const qCount = await prisma.question.count({ where: { examId: exam.id } });
+    if (qCount > 0) continue;
+    for (const [i, m] of picked.entries()) {
+      const distractors = [...new Set([m.wrong, ...pool.filter((x) => x !== m.right && x !== m.wrong)])]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const options = [...new Set([m.right, ...distractors])].sort(() => Math.random() - 0.5);
+      await prisma.question.create({
+        data: {
+          examId: exam.id,
+          order: i,
+          type: 'MULTIPLE_CHOICE' as ExerciseType,
+          prompt: T('Choose the correct sentence.', 'Выберите правильное предложение.', 'To‘g‘ri gapni tanlang.'),
+          payload: { options, solution: m.right },
+          points: 1,
+          answers: {
+            create: options.map((text, j) => ({ text, isCorrect: text === m.right, order: j })),
           },
         },
       });

@@ -36,7 +36,7 @@ function speakTextOf(exercise: any): string | null {
   return null;
 }
 
-interface CheckResult { correct: boolean; correctAnswer: any; explanation: string | null }
+interface CheckResult { correct: boolean; correctAnswer: any; explanation: any }
 
 export function LessonPlayer() {
   const { id } = useParams();
@@ -212,7 +212,7 @@ export function LessonPlayer() {
                 {!currentCheck.correct && currentCheck.correctAnswer !== undefined && currentCheck.correctAnswer !== null && (
                   <div>{t('lesson.correctAnswer')}: <b>{formatAnswer(currentCheck.correctAnswer)}</b></div>
                 )}
-                {currentCheck.explanation && <div className="mt-1 opacity-90">{currentCheck.explanation}</div>}
+                {currentCheck.explanation && <div className="mt-1 opacity-90">{pickByLang(currentCheck.explanation, lang) ?? currentCheck.explanation}</div>}
               </div>
             </div>
           )}
