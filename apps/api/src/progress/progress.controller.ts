@@ -13,7 +13,7 @@ import { Type } from 'class-transformer';
 import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUser } from '../common/decorators';
 import type { AuthUser } from '../common/types';
-import { pick } from '../content/i18n.util';
+import { pick, pickJson } from '../content/i18n.util';
 import { Public } from '../common/decorators';
 import { AdaptiveService, isValidLevel } from '../adaptive/adaptive.service';
 import { masteryScore } from '../adaptive/mastery';
@@ -748,6 +748,228 @@ export class ProgressController {
       where: { userId: user.id, vocabularyId },
       data: { status: body.status },
     });
+  }
+
+  /**
+   * Learning analytics for a month: per-day activity aggregates, skill
+   * mastery breakdown, recent assessments, and consistency totals.
+   * All figures are derived from real records — no synthetic stats.
+   * `tzOffset` = client Date.getTimezoneOffset() so days align locally.
+   */
+  @Get('analytics')
+  async analytics(
+    @CurrentUser() user: AuthUser,
+    @Query('month') month?: string,
+    @Query('tzOffset') tzOffset?: string,
+  ) {
+    // month interpreted in the client's local timezone (YYYY-MM)
+    const now = new Date();
+    const mm = /^(\d{4})-(\d{2})$/.exec(month ?? '');
+    const start = mm
+      ? new Date(Number(mm[1]), Number(mm[2]) - 1, 1)
+      : new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+
+    const shift = -(Number(tzOffset) || 0) * 60_000; // local wall = utc - offset
+    const dayKey = (d: Date) => {
+      const local = new Date(d.getTime() + shift);
+      return local.toISOString().slice(0, 10);
+    };
+
+    const [
+      xpTx,
+      attempts,
+      completed,
+      reviews,
+      dictAdds,
+      mistakes,
+      mastery,
+      exams,
+      profile,
+      streak,
+    ] = await Promise.all([
+      this.prisma.xPTransaction.findMany({
+        where: { userId: user.id, createdAt: { gte: start, lt: end } },
+        select: { amount: true, createdAt: true },
+      }),
+      this.prisma.lessonAttempt.findMany({
+        where: { userId: user.id, createdAt: { gte: start, lt: end } },
+        select: { score: true, total: true, createdAt: true },
+      }),
+      this.prisma.userProgress.findMany({
+        where: {
+          userId: user.id,
+          status: 'COMPLETED',
+          completedAt: { gte: start, lt: end },
+        },
+        select: {
+          completedAt: true,
+          lesson: { select: { estimatedMinutes: true } },
+        },
+      }),
+      this.prisma.vocabularyReview.findMany({
+        where: {
+          userId: user.id,
+          lastReviewedAt: { gte: start, lt: end },
+        },
+        select: { lastReviewedAt: true },
+      }),
+      this.prisma.userDictionary.findMany({
+        where: { userId: user.id, createdAt: { gte: start, lt: end } },
+        select: { createdAt: true },
+      }),
+      this.prisma.userMistake.findMany({
+        where: { userId: user.id, createdAt: { gte: start, lt: end } },
+        select: { createdAt: true },
+      }),
+      this.prisma.topicMastery.findMany({
+        where: { userId: user.id, attempts: { gt: 0 } },
+        orderBy: { score: 'asc' },
+      }),
+      this.prisma.examResult.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: 'desc' },
+        take: 12,
+        include: {
+          exam: { select: { slug: true, level: true, title: true } },
+        },
+      }),
+      this.prisma.userProfile.findUnique({ where: { userId: user.id } }),
+      this.prisma.streak.findUnique({ where: { userId: user.id } }),
+    ]);
+
+    type Day = {
+      xp: number;
+      minutes: number;
+      lessons: number;
+      attempts: number;
+      scoreSum: number;
+      wordsLearned: number;
+      wordsReviewed: number;
+      mistakes: number;
+    };
+    const days = new Map<string, Day>();
+    const blank = (): Day => ({
+      xp: 0,
+      minutes: 0,
+      lessons: 0,
+      attempts: 0,
+      scoreSum: 0,
+      wordsLearned: 0,
+      wordsReviewed: 0,
+      mistakes: 0,
+    });
+    const at = (d: Date) => {
+      const k = dayKey(d);
+      if (!days.has(k)) days.set(k, blank());
+      return days.get(k)!;
+    };
+
+    for (const x of xpTx) at(x.createdAt).xp += x.amount;
+    for (const a of attempts) {
+      const d = at(a.createdAt);
+      d.attempts++;
+      d.scoreSum += a.score;
+      d.minutes += 3; // short practice/quiz estimate
+    }
+    for (const c of completed) {
+      const d = at(c.completedAt!);
+      d.lessons++;
+      d.minutes += c.lesson?.estimatedMinutes ?? 10;
+    }
+    for (const r of reviews) {
+      if (!r.lastReviewedAt) continue;
+      const d = at(r.lastReviewedAt);
+      d.wordsReviewed++;
+      d.minutes += 0.5;
+    }
+    for (const w of dictAdds) {
+      const d = at(w.createdAt);
+      d.wordsLearned++;
+      d.minutes += 1;
+    }
+    for (const m of mistakes) at(m.createdAt).mistakes++;
+
+    const goalMinutes = profile?.dailyGoalMinutes ?? 10;
+    const dayList: {
+      date: string;
+      xp: number;
+      minutes: number;
+      lessons: number;
+      attempts: number;
+      accuracy: number | null;
+      wordsLearned: number;
+      wordsReviewed: number;
+      mistakes: number;
+      studied: boolean;
+      goalMet: boolean;
+    }[] = [];
+    for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const day = days.get(iso) ?? blank();
+      const studied =
+        day.xp > 0 ||
+        day.lessons > 0 ||
+        day.attempts > 0 ||
+        day.wordsReviewed > 0 ||
+        day.wordsLearned > 0;
+      dayList.push({
+        date: iso,
+        xp: Math.round(day.xp),
+        minutes: Math.round(day.minutes * 10) / 10,
+        lessons: day.lessons,
+        attempts: day.attempts,
+        accuracy:
+          day.attempts > 0
+            ? Math.round(day.scoreSum / day.attempts)
+            : null,
+        wordsLearned: day.wordsLearned,
+        wordsReviewed: day.wordsReviewed,
+        mistakes: day.mistakes,
+        studied,
+        goalMet: studied && day.minutes >= goalMinutes,
+      });
+    }
+
+    // consistency totals over the visible window + streak context
+    const studiedDays = dayList.filter((d) => d.studied).length;
+    const goalDays = dayList.filter((d) => d.goalMet).length;
+    const totalMinutes = Math.round(
+      dayList.reduce((s, d) => s + d.minutes, 0) * 10,
+    ) / 10;
+
+    return {
+      month: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}`,
+      goalMinutes,
+      days: dayList,
+      totals: {
+        studiedDays,
+        goalDays,
+        totalMinutes,
+        totalXp: dayList.reduce((s, d) => s + d.xp, 0),
+        streak: streak?.current ?? 0,
+        longestStreak: streak?.longest ?? 0,
+      },
+      skills: mastery.map((m) => ({
+        topicKey: m.topicKey,
+        topicType: m.topicType,
+        score: m.score,
+        correct: m.correct,
+        incorrect: m.incorrect,
+        attempts: m.attempts,
+      })),
+      recentAssessments: exams.map((e) => ({
+        id: e.id,
+        examSlug: e.exam.slug,
+        level: e.exam.level,
+        title: pickJson(e.exam.title, 'en') ?? e.exam.slug,
+        score: e.score,
+        total: e.total,
+        percent: e.percent,
+        passed: e.passed,
+        createdAt: e.createdAt,
+      })),
+    };
   }
 
   // ---------- helpers ----------
