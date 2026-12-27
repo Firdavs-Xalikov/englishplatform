@@ -31,7 +31,16 @@ class LevelDto {
 class LearningPrefsDto {
   @IsOptional() @IsIn([5, 10, 15, 20, 30, 45, 60, 90, 120]) lessonDurationMinutes?: number;
   @IsOptional() @IsInt() @Min(5) @Max(120) dailyGoalMinutes?: number;
+  @IsOptional() @IsIn(['STANDARD', 'INTENSIVE']) learningMode?: string;
   @IsOptional() @IsString() interests?: string; // comma-separated
+}
+
+class GoalDto {
+  @IsOptional() @IsIn(['A0', 'A1']) currentLevel?: string;
+  @IsOptional() @IsIn(['A0', 'A1']) targetLevel?: string;
+  @IsOptional() @IsString() targetDate?: string; // YYYY-MM-DD
+  @IsOptional() @IsInt() @Min(5) @Max(120) dailyMinutes?: number;
+  @IsOptional() @IsIn(['STANDARD', 'INTENSIVE']) mode?: string;
 }
 
 class SettingsDto {
@@ -152,14 +161,129 @@ export class UsersController {
         userId: user.id,
         lessonDurationMinutes: dto.lessonDurationMinutes ?? 10,
         dailyGoalMinutes: dto.dailyGoalMinutes ?? 10,
+        learningMode: (dto.learningMode as any) ?? 'STANDARD',
         interests,
       },
       update: {
         lessonDurationMinutes: dto.lessonDurationMinutes ?? undefined,
         dailyGoalMinutes: dto.dailyGoalMinutes ?? undefined,
+        learningMode: dto.learningMode ?? undefined,
         interests: dto.interests !== undefined ? interests : undefined,
       },
     });
+  }
+
+  // ---------- Long-term learning goal (A0 -> A1) ----------
+
+  @Get('me/goal')
+  async getGoal(@CurrentUser() user: AuthUser) {
+    const goal = await this.prisma.learningGoal.findUnique({
+      where: { userId: user.id },
+    });
+    return { goal: goal ? await this.withGoalPlan(user.id, goal) : null };
+  }
+
+  @Patch('me/goal')
+  async setGoal(@CurrentUser() user: AuthUser, @Body() dto: GoalDto) {
+    const data: any = {};
+    if (dto.currentLevel) data.currentLevel = dto.currentLevel;
+    if (dto.targetLevel) data.targetLevel = dto.targetLevel;
+    if (dto.dailyMinutes) data.dailyMinutes = dto.dailyMinutes;
+    if (dto.mode) data.mode = dto.mode;
+    if (dto.targetDate !== undefined) {
+      data.targetDate = dto.targetDate ? new Date(`${dto.targetDate}T00:00:00`) : null;
+    }
+    const goal = await this.prisma.learningGoal.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, ...data },
+      update: data,
+    });
+    // mirror mode/daily minutes into learning prefs so the daily plan adapts
+    await this.prisma.userProfile.upsert({
+      where: { userId: user.id },
+      create: {
+        userId: user.id,
+        dailyGoalMinutes: goal.dailyMinutes,
+        learningMode: goal.mode,
+      },
+      update: {
+        dailyGoalMinutes: goal.dailyMinutes,
+        learningMode: goal.mode,
+      },
+    });
+    return { goal: await this.withGoalPlan(user.id, goal) };
+  }
+
+  /**
+   * Estimated plan for the goal: lessons remaining in the target level,
+   * realistic daily pace, estimated completion date, and assessment dates.
+   * Deliberately conservative — no proficiency guarantees.
+   */
+  private async withGoalPlan(userId: string, goal: any) {
+    // A0/A1 content lives in the shared legacy course (level 'A0-A1')
+    const course = await this.prisma.course.findFirst({
+      where: {
+        status: 'PUBLISHED',
+        OR: [
+          { level: goal.targetLevel },
+          {
+            level: 'A0-A1',
+            slug: 'english-a0-a1',
+          },
+        ],
+      },
+      include: {
+        worlds: {
+          include: {
+            lessons: {
+              where: { status: 'PUBLISHED' },
+              select: { id: true },
+            },
+          },
+        },
+      },
+    });
+    const lessonIds = (course?.worlds ?? []).flatMap((w) =>
+      w.lessons.map((l) => l.id),
+    );
+    const done = lessonIds.length
+      ? await this.prisma.userProgress.count({
+          where: {
+            userId,
+            lessonId: { in: lessonIds },
+            status: 'COMPLETED',
+          },
+        })
+      : 0;
+    const remaining = Math.max(0, lessonIds.length - done);
+
+    // pace: lessons per study day from daily minutes (conservative)
+    const lessonsPerDay =
+      goal.dailyMinutes >= 45 ? 2 : goal.dailyMinutes >= 20 ? 1.5 : 1;
+    const daysNeeded = Math.ceil(remaining / lessonsPerDay);
+    const estCompletion = new Date();
+    estCompletion.setDate(estCompletion.getDate() + daysNeeded);
+
+    // weekly assessments every Sunday; final = level exam at completion
+    const nextSunday = new Date();
+    nextSunday.setDate(nextSunday.getDate() + ((7 - nextSunday.getDay()) % 7 || 7));
+
+    return {
+      ...goal,
+      plan: {
+        lessonsTotal: lessonIds.length,
+        lessonsDone: done,
+        lessonsRemaining: remaining,
+        lessonsPerDay,
+        estimatedDays: daysNeeded,
+        estimatedCompletion: estCompletion.toISOString().slice(0, 10),
+        onTrack:
+          goal.targetDate == null ||
+          estCompletion <= new Date(goal.targetDate),
+        nextWeeklyAssessment: nextSunday.toISOString().slice(0, 10),
+        finalAssessment: 'a1-final',
+      },
+    };
   }
 
   @Patch('me/settings')

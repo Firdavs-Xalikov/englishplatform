@@ -472,8 +472,12 @@ export class AdaptiveService {
       5,
       user?.profile?.dailyGoalMinutes ?? user?.profile?.lessonDurationMinutes ?? 20,
     );
-    // new-word daily target: 20 by default, scaled down for short sessions
-    const newWordTarget = Math.min(20, Math.max(5, Math.round(goalMinutes * 0.7)));
+    const intensive = user?.profile?.learningMode === 'INTENSIVE';
+    // new-word daily target: 20 by default, scaled down for short sessions;
+    // intensive mode raises the ceiling and floor
+    const newWordTarget = intensive
+      ? Math.min(30, Math.max(10, Math.round(goalMinutes * 0.8)))
+      : Math.min(20, Math.max(5, Math.round(goalMinutes * 0.7)));
 
     const items: any[] = [];
     const pct = (p: number) => Math.max(5, Math.round((goalMinutes * p) / 5) * 5);
@@ -548,6 +552,31 @@ export class AdaptiveService {
       detail: { skill },
     });
 
+    // 4b. intensive mode: a second practical activity on a different skill
+    if (intensive) {
+      const skill2 = skills[(new Date().getDay() + 2) % skills.length];
+      items.push({
+        type: 'PRACTICE',
+        titleKey: 'plan.practiceExtra',
+        minutes: pct(0.1),
+        href: `/practice/${skill2}`,
+        done: false,
+        detail: { skill: skill2 },
+      });
+    }
+
+    // 4c. weekly assessment — Sundays get a mixed review/quiz session
+    if (new Date().getDay() === 0) {
+      items.push({
+        type: 'WEEKLY_REVIEW',
+        titleKey: 'plan.weeklyReview',
+        minutes: pct(0.15),
+        href: '/review',
+        done: false,
+        detail: {},
+      });
+    }
+
     // 5. mistake correction
     items.push({
       type: 'MISTAKES',
@@ -562,6 +591,7 @@ export class AdaptiveService {
     return {
       date: start.toISOString(),
       goalMinutes,
+      mode: intensive ? 'INTENSIVE' : 'STANDARD',
       newWordTarget,
       items,
       doneCount,

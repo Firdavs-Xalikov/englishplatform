@@ -100,6 +100,8 @@ export function Settings() {
 
         <LearningCard me={me} />
 
+        <GoalCard me={me} />
+
         <div className="card p-5">
           <div className="font-bold mb-3 flex items-center gap-2"><Shield size={18} className="text-primary-500" /> {t('settings.privacy')}</div>
           <div className="mb-3">
@@ -135,6 +137,7 @@ function LearningCard({ me }: { me: any }) {
   const [level, setLevel] = useState(me?.level ?? 'A0');
   const [duration, setDuration] = useState(profile.lessonDurationMinutes ?? 10);
   const [interests, setInterests] = useState<string[]>(profile.interests ?? []);
+  const [mode, setMode] = useState(profile.learningMode ?? 'STANDARD');
 
   const saveLevel = useMutation({
     mutationFn: async (lv: string) => api.patch('/users/me/level', { level: lv }),
@@ -169,6 +172,20 @@ function LearningCard({ me }: { me: any }) {
       </div>
 
       <div className="mb-4">
+        <label className="label">{t('settings.learningMode')}</label>
+        <div className="flex gap-2">
+          {(['STANDARD', 'INTENSIVE'] as const).map((m) => (
+            <button key={m}
+              onClick={() => { setMode(m); savePrefs.mutate({ learningMode: m, interests: interests.join(','), lessonDurationMinutes: duration }); }}
+              className={`badge px-4 py-2 ${mode === m ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700'}`}>
+              {t(`settings.mode.${m === 'STANDARD' ? 'standard' : 'intensive'}`)}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-slate-400 mt-1">{t('settings.modeHint')}</p>
+      </div>
+
+      <div className="mb-4">
         <label className="label">{t('settings.lessonDuration')}</label>
         <div className="flex flex-wrap gap-2">
           {[5, 10, 15, 20, 30].map((d) => (
@@ -192,6 +209,104 @@ function LearningCard({ me }: { me: any }) {
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+function GoalCard({ me }: { me: any }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['learning-goal'],
+    queryFn: async () => (await api.get('/users/me/goal')).data,
+  });
+  const goal = data?.goal;
+  const [targetLevel, setTargetLevel] = useState('A1');
+  const [targetDate, setTargetDate] = useState('');
+  const [dailyMinutes, setDailyMinutes] = useState(20);
+  const [mode, setMode] = useState('STANDARD');
+
+  const save = useMutation({
+    mutationFn: async (body: any) => api.patch('/users/me/goal', body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['learning-goal'] }),
+  });
+
+  useEffect(() => {
+    if (goal) {
+      setTargetLevel(goal.targetLevel ?? 'A1');
+      setTargetDate(goal.targetDate ? String(goal.targetDate).slice(0, 10) : '');
+      setDailyMinutes(goal.dailyMinutes ?? 20);
+      setMode(goal.mode ?? 'STANDARD');
+    }
+  }, [goal?.id]);
+
+  const plan = goal?.plan;
+
+  return (
+    <div className="card p-5">
+      <div className="font-bold mb-1">{t('goal.title')}</div>
+      <p className="text-xs text-slate-400 mb-4">{t('goal.subtitle')}</p>
+
+      <div className="grid sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label className="label">{t('goal.targetLevel')}</label>
+          <div className="flex gap-2">
+            {['A0', 'A1'].map((lv) => (
+              <button key={lv} onClick={() => setTargetLevel(lv)}
+                className={`badge px-4 py-1.5 ${targetLevel === lv ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700'}`}>
+                {lv}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="label">{t('goal.targetDate')}</label>
+          <input type="date" className="input" value={targetDate}
+            onChange={(e) => setTargetDate(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">{t('goal.dailyMinutes')}</label>
+          <select className="input" value={dailyMinutes}
+            onChange={(e) => setDailyMinutes(Number(e.target.value))}>
+            {[10, 15, 20, 30, 45, 60, 90].map((d) => (
+              <option key={d} value={d}>{d} {t('settings.minutes')}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">{t('settings.learningMode')}</label>
+          <select className="input" value={mode}
+            onChange={(e) => setMode(e.target.value)}>
+            <option value="STANDARD">{t('settings.mode.standard')}</option>
+            <option value="INTENSIVE">{t('settings.mode.intensive')}</option>
+          </select>
+        </div>
+      </div>
+
+      <button className="btn-primary" disabled={save.isPending}
+        onClick={() => save.mutate({
+          currentLevel: me?.level ?? 'A0',
+          targetLevel,
+          targetDate: targetDate || undefined,
+          dailyMinutes,
+          mode,
+        })}>
+        {goal ? t('goal.update') : t('goal.create')}
+      </button>
+
+      {plan && (
+        <div className="mt-5 rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-sm space-y-1.5">
+          <div className="font-semibold mb-2">{t('goal.planTitle')}</div>
+          <div>{t('goal.lessonsLeft')}: <b>{plan.lessonsRemaining}</b> / {plan.lessonsTotal}</div>
+          <div>{t('goal.estimatedCompletion')}: <b>{plan.estimatedCompletion}</b></div>
+          <div>{t('goal.nextAssessment')}: <b>{plan.nextWeeklyAssessment}</b></div>
+          <div>{t('goal.finalAssessment')}: <b>{plan.finalAssessment}</b></div>
+          {plan.onTrack === false && (
+            <div className="text-amber-600 dark:text-amber-400 font-medium">{t('goal.behindSchedule')}</div>
+          )}
+          <p className="text-xs text-slate-400 pt-1">{t('goal.disclaimer')}</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -104,6 +104,7 @@ model User {
   updatedAt     DateTime @updatedAt
 
   profile           UserProfile?
+  learningGoal      LearningGoal?
   settings          UserSettings?
   streak            Streak?
   character         Character?
@@ -146,7 +147,23 @@ model UserProfile {
   placementScore  Int?
   interests       String[]     @default([]) // technology, sports, ...
   lessonDurationMinutes Int    @default(10) // 5 | 10 | 15 | 20 | 30
+  learningMode        String  @default("STANDARD") // STANDARD | INTENSIVE
   guestSyncedAt   DateTime?    // set once guest progress is merged into the account
+}
+
+// Long-term learning goal (spec §26): target level A0->A1 max for now,
+// optional target date, daily minutes, preferred mode.
+model LearningGoal {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentLevel String  @default("A0")
+  targetLevel  String  @default("A1")
+  targetDate   DateTime?
+  dailyMinutes Int      @default(20)
+  mode         String   @default("STANDARD") // STANDARD | INTENSIVE
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model UserSettings {
