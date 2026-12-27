@@ -163,6 +163,7 @@ export class GamificationController {
     });
     return {
       decor: userWorld?.decor ?? {},
+      level: user.level,
       worlds: worlds.map((w) => {
         // unlock rule: world unlocked if it's the first world or all lessons of previous world completed
         const lessonsWithStatus = w.lessons.map((l) => {
@@ -171,7 +172,9 @@ export class GamificationController {
             ...l,
             title: pick(l.translations, lang)?.title ?? l.slug,
             translations: undefined,
-            status: p?.status ?? 'LOCKED',
+            // free exploration: nothing is permanently locked; the adaptive
+            // engine decides what to recommend next
+            status: p?.status ?? 'AVAILABLE',
             score: p?.score ?? 0,
           };
         });

@@ -196,6 +196,8 @@ export default {
     checkpoint: 'Checkpoint',
     lesson: 'Lesson',
     unlockHint: 'Complete previous lessons to unlock',
+    nextUp: 'Up next',
+    freeExplore: 'Explore any lesson freely — your roadmap shows the recommended path.',
   },
   grammarPage: {
     title: 'Grammar Academy',

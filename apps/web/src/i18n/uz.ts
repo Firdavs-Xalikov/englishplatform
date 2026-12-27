@@ -196,6 +196,8 @@ export default {
     checkpoint: 'Tekshiruv',
     lesson: 'Dars',
     unlockHint: 'Ochish uchun oldingi darslarni tugating',
+    nextUp: 'Keyingi',
+    freeExplore: 'Har qanday darsni erkin o‘rganing — yo‘l xaritasi tavsiya etilgan yo‘nalishni ko‘rsatadi.',
   },
   grammarPage: {
     title: 'Grammatika akademiyasi',
