@@ -38,11 +38,11 @@ export function Login() {
         <form onSubmit={submit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-1">{t('auth.email')}</label>
-            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <input className="input" type="email" required placeholder={t('auth.emailPlaceholder')} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{t('auth.password')}</label>
-            <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+            <input className="input" type="password" required placeholder={t('auth.passwordPlaceholder')} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
           </div>
           {error && <div className="text-red-500 text-sm">{error}</div>}
           <button className="btn-primary w-full" disabled={loading}>

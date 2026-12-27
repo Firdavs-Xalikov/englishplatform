@@ -116,6 +116,9 @@ export default {
     createAccount: 'Create account',
     loginBtn: 'Log in',
     registerBtn: 'Sign up free',
+    namePlaceholder: 'e.g. Aziza Karimova',
+    emailPlaceholder: 'e.g. aziza@email.com',
+    passwordPlaceholder: 'At least 8 characters',
     demoHint: 'Demo: demo@ushd.app / student123',
   },
   onboarding: {

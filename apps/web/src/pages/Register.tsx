@@ -49,15 +49,15 @@ export function Register() {
         <form onSubmit={submit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-1">{t('auth.name')}</label>
-            <input className="input" required value={name} onChange={(e) => setName(e.target.value)} />
+            <input className="input" required placeholder={t('auth.namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{t('auth.email')}</label>
-            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <input className="input" type="email" required placeholder={t('auth.emailPlaceholder')} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{t('auth.password')}</label>
-            <input className="input" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+            <input className="input" type="password" required minLength={8} placeholder={t('auth.passwordPlaceholder')} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           </div>
           {error && <div className="text-red-500 text-sm">{error}</div>}
           <button className="btn-primary w-full" disabled={loading}>

@@ -116,6 +116,9 @@ export default {
     createAccount: 'Hisob yaratish',
     loginBtn: 'Kirish',
     registerBtn: 'Bepul ro‘yxatdan o‘tish',
+    namePlaceholder: 'masalan, Aziza Karimova',
+    emailPlaceholder: 'masalan, aziza@email.com',
+    passwordPlaceholder: 'Kamida 8 ta belgi',
     demoHint: 'Demo: demo@ushd.app / student123',
   },
   onboarding: {

@@ -116,6 +116,9 @@ export default {
     createAccount: 'Создать аккаунт',
     loginBtn: 'Войти',
     registerBtn: 'Регистрация',
+    namePlaceholder: 'напр. Aziza Karimova',
+    emailPlaceholder: 'напр. aziza@email.com',
+    passwordPlaceholder: 'Не менее 8 символов',
     demoHint: 'Демо: demo@ushd.app / student123',
   },
   onboarding: {
