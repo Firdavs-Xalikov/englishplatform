@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { Bot, X, Send, Lightbulb, HelpCircle, BookOpen, Languages, RotateCcw, PencilLine } from 'lucide-react';
@@ -16,11 +16,13 @@ const QUICK_ACTIONS = [
 interface Msg { role: 'user' | 'assistant'; content: string }
 
 /** Floating "Ask USHD AI" teacher — embedded in lessons with full context. */
-export function AiTeacher({ lessonId, exerciseId, level, currentAnswer }: {
+export function AiTeacher({ lessonId, exerciseId, grammarSlug, level, currentAnswer, openSignal }: {
   lessonId?: string;
   exerciseId?: string;
+  grammarSlug?: string;
   level?: string;
   currentAnswer?: string;
+  openSignal?: number;
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -28,6 +30,10 @@ export function AiTeacher({ lessonId, exerciseId, level, currentAnswer }: {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [convId, setConvId] = useState<string | undefined>();
+
+  useEffect(() => {
+    if (openSignal) setOpen(true);
+  }, [openSignal]);
 
   const send = async (text: string, action?: string) => {
     if (!text.trim() || busy) return;
@@ -42,6 +48,7 @@ export function AiTeacher({ lessonId, exerciseId, level, currentAnswer }: {
         lang: i18n.language,
         lessonId,
         exerciseId,
+        grammarSlug,
         level,
         currentAnswer,
         action,

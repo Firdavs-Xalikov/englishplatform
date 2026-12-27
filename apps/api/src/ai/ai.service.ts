@@ -148,11 +148,15 @@ export class AiService {
     context?: {
       lessonId?: string;
       exerciseId?: string;
+      grammarSlug?: string;
       level?: string;
       currentAnswer?: string;
       action?: string;
     },
   ) {
+    // Persistent student profile context — the tutor always knows who it's
+    // talking to, even outside a lesson.
+    const studentContext = await this.studentContext(userId, lang);
     let conv = conversationId
       ? await this.prisma.aIConversation.findFirst({
           where: { id: conversationId, userId, kind: 'TUTOR' },
@@ -167,7 +171,11 @@ export class AiService {
 
     // In-lesson teacher context: lesson topic, exercise, student level/answer.
     let lessonContext = '';
-    if (context?.lessonId || context?.exerciseId) {
+    if (
+      context?.lessonId ||
+      context?.exerciseId ||
+      context?.grammarSlug
+    ) {
       const parts: string[] = [];
       if (context.lessonId) {
         const lesson = await this.prisma.lesson.findUnique({
@@ -191,6 +199,19 @@ export class AiService {
             `exercise type ${ex.type}, prompt ${JSON.stringify(ex.prompt)?.slice(0, 200)}`,
           );
       }
+      if (context.grammarSlug) {
+        const gt = await this.prisma.grammarTopic.findUnique({
+          where: { slug: context.grammarSlug },
+          include: { translations: true },
+        });
+        if (gt) {
+          const tr =
+            gt.translations.find((t) => t.lang === lang) ?? gt.translations[0];
+          parts.push(
+            `grammar reference "${gt.slug}"${tr?.title ? ` (${tr.title})` : ''}`,
+          );
+        }
+      }
       if (context.level) parts.push(`student level ${context.level}`);
       if (context.currentAnswer)
         parts.push(`student's current answer: "${context.currentAnswer}"`);
@@ -202,7 +223,7 @@ export class AiService {
     const messages: ChatMessage[] = [
       {
         role: 'system',
-        content: `${TUTOR_SYSTEM}\nUI language: ${lang}${lessonContext}`,
+        content: `${TUTOR_SYSTEM}\nUI language: ${lang}${studentContext}${lessonContext}`,
       },
       ...history,
       { role: 'user', content: message },
@@ -213,7 +234,7 @@ export class AiService {
         ? await this.provider.chat([
             {
               role: 'user',
-              content: `${lessonContext ? `[${lessonContext}] ` : ''}${message}`,
+              content: `${studentContext || lessonContext ? `[${studentContext}${lessonContext}] ` : ''}${message}`,
             },
           ])
         : await this.callProvider(messages);
@@ -229,6 +250,76 @@ export class AiService {
     });
 
     return { conversationId: conv.id, reply, provider: this.provider.name };
+  }
+
+  /**
+   * Compact learner profile injected into every tutor call:
+   * level, current lesson, weakest topics, recent mistakes, vocab progress.
+   */
+  private async studentContext(userId: string, lang: string) {
+    try {
+      const [user, progress, weak, mistakes, dictCount, dueCount, next] =
+        await Promise.all([
+          this.prisma.user.findUnique({
+            where: { id: userId },
+            select: { level: true },
+          }),
+          this.prisma.userProgress.count({
+            where: { userId, status: 'COMPLETED' },
+          }),
+          this.prisma.topicMastery.findMany({
+            where: { userId, attempts: { gte: 3 } },
+            orderBy: { score: 'asc' },
+            take: 3,
+          }),
+          this.prisma.userMistake.findMany({
+            where: { userId, resolved: false },
+            orderBy: { createdAt: 'desc' },
+            take: 3,
+            select: { question: true, correctAnswer: true },
+          }),
+          this.prisma.userDictionary.count({ where: { userId } }),
+          this.prisma.vocabularyReview.count({
+            where: { userId, dueAt: { lte: new Date() } },
+          }),
+          this.prisma.userProgress.findFirst({
+            where: { userId, status: 'IN_PROGRESS' },
+            orderBy: { completedAt: 'desc' },
+            select: { lessonId: true },
+          }),
+        ]);
+
+      const parts: string[] = [];
+      parts.push(`CEFR level ${user?.level ?? 'unknown'}`);
+      parts.push(`${progress} lessons completed`);
+      parts.push(`${dictCount} words in personal dictionary`);
+      parts.push(`${dueCount} vocabulary reviews due`);
+      if (next?.lessonId) {
+        const lesson = await this.prisma.lesson.findUnique({
+          where: { id: next.lessonId },
+          include: { translations: true },
+        });
+        const title =
+          lesson?.translations?.find((t) => t.lang === lang)?.title ??
+          lesson?.translations?.[0]?.title;
+        if (title) parts.push(`currently studying lesson "${title}"`);
+      }
+      if (weak.length) {
+        parts.push(
+          `weakest topics: ${weak.map((w) => `${w.topicKey} (${w.score}%)`).join(', ')}`,
+        );
+      }
+      if (mistakes.length) {
+        parts.push(
+          `recent open mistakes: ${mistakes
+            .map((m) => `"${String(m.question).slice(0, 80)}"`)
+            .join('; ')}`,
+        );
+      }
+      return `\nStudent profile: ${parts.join('; ')}.`;
+    } catch {
+      return '';
+    }
   }
 
   async scenarioMessage(userId: string, scenarioSlug: string, message: string) {

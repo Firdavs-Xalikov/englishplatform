@@ -612,6 +612,7 @@ export default {
   },
   aiTeacher: {
     title: 'USHD AI ga so‘rash',
+    askAbout: '{{topic}} haqida AI ga so‘rash',
     intro: 'Bu dars haqida istalgan narsani so‘rang — javobni oshkor qilmasdan yo‘l ko‘rsataman.',
     placeholder: 'Savol bering…',
     error: 'AI o‘qituvchi hozircha mavjud emas. Keyinroq urinib ko‘ring.',

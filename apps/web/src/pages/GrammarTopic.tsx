@@ -1,11 +1,14 @@
 import { useParams, Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
-import { ArrowLeft, AlertTriangle, Lightbulb } from 'lucide-react';
+import { AiTeacher } from '../components/AiTeacher';
+import { ArrowLeft, AlertTriangle, Lightbulb, Bot } from 'lucide-react';
 
 export function GrammarTopic() {
   const { slug } = useParams();
+  const [askSignal, setAskSignal] = useState(0);
   const { t, i18n } = useTranslation();
   const { data: topic, isLoading } = useQuery({
     queryKey: ['grammar-topic', slug, i18n.language],
@@ -80,7 +83,16 @@ export function GrammarTopic() {
           </div>
         )}
       </div>
-      <Link to="/roadmap" className="btn-primary mt-4 inline-flex">{t('grammarPage.practice')} →</Link>
+      <div className="flex items-center gap-3 mt-4">
+        <Link to="/roadmap" className="btn-primary inline-flex">{t('grammarPage.practice')} →</Link>
+        <button
+          onClick={() => setAskSignal((n) => n + 1)}
+          className="btn-ghost inline-flex items-center gap-2"
+        >
+          <Bot size={16} /> {t('aiTeacher.askAbout', { topic: topic.title })}
+        </button>
+      </div>
+      <AiTeacher grammarSlug={slug} openSignal={askSignal} />
     </div>
   );
 }

@@ -612,6 +612,7 @@ export default {
   },
   aiTeacher: {
     title: 'Ask USHD AI',
+    askAbout: 'Ask AI about {{topic}}',
     intro: 'Ask me anything about this lesson — I will guide you without giving away the answer.',
     placeholder: 'Ask a question…',
     error: 'The AI teacher is unavailable right now. Please try again later.',

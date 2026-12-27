@@ -12,6 +12,7 @@ class TutorDto {
   // in-lesson teacher context
   @IsOptional() @IsString() lessonId?: string;
   @IsOptional() @IsString() exerciseId?: string;
+  @IsOptional() @IsString() grammarSlug?: string;
   @IsOptional() @IsString() level?: string;
   @IsOptional() @IsString() currentAnswer?: string;
   @IsOptional() @IsString() action?: string; // explain | hint | simpler | example | translate | why_wrong | more_practice
@@ -41,6 +42,7 @@ export class AiController {
       {
         lessonId: dto.lessonId,
         exerciseId: dto.exerciseId,
+        grammarSlug: dto.grammarSlug,
         level: dto.level,
         currentAnswer: dto.currentAnswer,
         action: dto.action,
