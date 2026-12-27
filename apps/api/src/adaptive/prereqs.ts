@@ -20,19 +20,36 @@ export const PREREQUISITES: Record<string, string[]> = {
   'prepositions-time': [],
   'question-words': ['verb-to-be', 'present-simple'],
   'adverbs-frequency': ['present-simple'],
-  // A2+ (framework — content under development)
+  // A2+
   'past-continuous': ['past-simple'],
   'future-forms': ['present-simple'],
   'present-perfect': ['past-simple'],
   'modal-verbs': ['present-simple'],
+  comparatives: ['present-simple'],
+  'countable-uncountable': ['articles', 'plural-nouns'],
   'first-conditional': ['present-simple'],
   'second-conditional': ['first-conditional'],
   'passive-voice': ['past-simple', 'present-simple'],
   'reported-speech': ['past-simple'],
   'relative-clauses': ['present-simple'],
+  'used-to-would': ['past-simple'],
+  // B2+
   'third-conditional': ['second-conditional'],
   'mixed-conditionals': ['third-conditional'],
   inversion: ['third-conditional'],
+  'participle-clauses': ['present-continuous', 'passive-voice'],
+  'cleft-sentences': ['relative-clauses', 'present-simple'],
+  'wish-if-only': ['second-conditional', 'third-conditional'],
+  // C1+
+  subjunctive: ['reported-speech', 'present-simple'],
+  nominalization: ['passive-voice'],
+  'ellipsis-substitution': ['reported-speech'],
+  'discourse-markers': ['relative-clauses'],
+  'passive-causative': ['passive-voice'],
+  // C2
+  'formal-inversion': ['inversion', 'third-conditional'],
+  'aspect-nuance': ['future-forms', 'present-perfect'],
+  'hedging-politeness': ['modal-verbs', 'discourse-markers'],
 };
 
 export function prerequisitesOf(topic: {

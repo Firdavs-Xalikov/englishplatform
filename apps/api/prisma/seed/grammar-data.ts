@@ -788,4 +788,1420 @@ export const GRAMMAR: GrammarSeed[] = [
       },
     ],
   },
+
+  // ================= A2 =================
+  {
+    slug: 'past-continuous',
+    order: 13,
+    level: 'A2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Past Continuous',
+        explanation:
+          'We use the past continuous for an action that was in progress at a moment in the past. Signal words: when, while, at 7 o\'clock, all day.',
+        formula: 'was/were + verb-ing  (I/he/she/it → was, you/we/they → were)',
+        examples: [
+          { en: 'I was cooking when you called.', translation: 'Я готовил, когда ты позвонил.' },
+          { en: 'They were playing football at 5 pm.', translation: 'Они играли в футбол в 5 вечера.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I was cook dinner.', right: 'I was cooking dinner.', explanation: 'After was/were use verb-ing.' },
+          { wrong: 'She were sleeping.', right: 'She was sleeping.', explanation: 'Use was with she.' },
+        ],
+        summary: 'was/were + -ing for actions in progress in the past',
+      },
+      {
+        lang: 'ru',
+        title: 'Past Continuous (прошедшее длительное)',
+        explanation:
+          'Past Continuous показывает действие, которое происходило в определённый момент в прошлом. Маркеры: when, while, at 7 o\'clock, all day.',
+        formula: 'was/were + verb-ing (I/he/she/it → was, you/we/they → were)',
+        examples: [
+          { en: 'I was cooking when you called.', translation: 'Я готовил, когда ты позвонил.' },
+          { en: 'They were playing football at 5 pm.', translation: 'Они играли в футбол в 5 вечера.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I was cook dinner.', right: 'I was cooking dinner.', explanation: 'После was/were нужен глагол с -ing.' },
+          { wrong: 'She were sleeping.', right: 'She was sleeping.', explanation: 'С she используем was.' },
+        ],
+        summary: 'was/were + -ing — действие в процессе в прошлом',
+      },
+      {
+        lang: 'uz',
+        title: 'Past Continuous (o‘tgan davomli)',
+        explanation:
+          'Past Continuous o‘tgan zamonda ma\'lum bir paytda davom etayotgan harakatni bildiradi. Belgilar: when, while, at 7 o\'clock.',
+        formula: 'was/were + fe\'l-ing (I/he/she/it → was, you/we/they → were)',
+        examples: [
+          { en: 'I was cooking when you called.', translation: 'Sen qo‘ng‘iroq qilganingda men ovqat tayyorlayotgan edim.' },
+          { en: 'They were playing football at 5 pm.', translation: 'Ular soat 5da futbol o‘ynayotgan edi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I was cook dinner.', right: 'I was cooking dinner.', explanation: 'was/were dan keyin -ing bilan fe\'l.' },
+          { wrong: 'She were sleeping.', right: 'She was sleeping.', explanation: 'she bilan was ishlatiladi.' },
+        ],
+        summary: 'was/were + -ing — o‘tgan zamondagi davom etayotgan harakat',
+      },
+    ],
+  },
+  {
+    slug: 'future-forms',
+    order: 14,
+    level: 'A2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Future: will / going to',
+        explanation:
+          'Use will for quick decisions, promises and predictions. Use going to for plans and decisions made before speaking.',
+        formula: 'will + verb  |  am/is/are + going to + verb',
+        examples: [
+          { en: 'I will help you. (decided now)', translation: 'Я тебе помогу (решил сейчас).' },
+          { en: 'We are going to visit grandma tomorrow. (planned)', translation: 'Мы собираемся навестить бабушку завтра (план).' },
+        ],
+        commonMistakes: [
+          { wrong: 'I going to study tonight.', right: 'I am going to study tonight.', explanation: 'Need am/is/are before going to.' },
+          { wrong: 'She will to come.', right: 'She will come.', explanation: 'After will use the base verb, no to.' },
+        ],
+        summary: 'will = решение сейчас/обещание; going to = план',
+      },
+      {
+        lang: 'ru',
+        title: 'Будущее: will / going to',
+        explanation:
+          'Will используем для быстрых решений, обещаний и предсказаний. Going to — для планов и решений, принятых до момента речи.',
+        formula: 'will + глагол  |  am/is/are + going to + глагол',
+        examples: [
+          { en: 'I will help you.', translation: 'Я тебе помогу.' },
+          { en: 'We are going to visit grandma tomorrow.', translation: 'Мы собираемся навестить бабушку завтра.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I going to study tonight.', right: 'I am going to study tonight.', explanation: 'Перед going to нужен am/is/are.' },
+          { wrong: 'She will to come.', right: 'She will come.', explanation: 'После will — инфинитив без to.' },
+        ],
+        summary: 'will — быстрое решение/обещание; going to — план',
+      },
+      {
+        lang: 'uz',
+        title: 'Kelajak: will / going to',
+        explanation:
+          'Tez qarorlar, va\'dalar va bashoratlar uchun will ishlatamiz. Rejalar va oldindan qabul qilingan qararlar uchun going to.',
+        formula: 'will + fe\'l  |  am/is/are + going to + fe\'l',
+        examples: [
+          { en: 'I will help you.', translation: 'Men senga yordam beraman.' },
+          { en: 'We are going to visit grandma tomorrow.', translation: 'Biz ertaga buvimni ko\'rishga bormoqchimiz.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I going to study tonight.', right: 'I am going to study tonight.', explanation: 'going to oldidan am/is/are kerak.' },
+          { wrong: 'She will to come.', right: 'She will come.', explanation: 'will dan keyin to siz asosiy fe\'l.' },
+        ],
+        summary: 'will — hozirgi qaror/va\'da; going to — reja',
+      },
+    ],
+  },
+  {
+    slug: 'present-perfect',
+    order: 15,
+    level: 'A2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Present Perfect',
+        explanation:
+          'Present perfect connects the past to now. Use it for experience, recent news and unfinished time. Markers: ever, never, just, already, yet, since, for.',
+        formula: 'have/has + past participle (I/you/we/they → have, he/she/it → has)',
+        examples: [
+          { en: 'I have never been to London.', translation: 'Я никогда не был в Лондоне.' },
+          { en: 'She has just finished homework.', translation: 'Она только что закончила домашку.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I have went there.', right: 'I have gone there.', explanation: 'After have/has use the past participle (gone, not went).' },
+          { wrong: 'He have eaten.', right: 'He has eaten.', explanation: 'Use has with he/she/it.' },
+        ],
+        summary: 'have/has + V3 — опыт, новости, незаконченное время',
+      },
+      {
+        lang: 'ru',
+        title: 'Present Perfect',
+        explanation:
+          'Present Perfect связывает прошлое с настоящим: опыт, недавние новости, незаконченный период. Маркеры: ever, never, just, already, yet, since, for.',
+        formula: 'have/has + V3 (I/you/we/they → have, he/she/it → has)',
+        examples: [
+          { en: 'I have never been to London.', translation: 'Я никогда не был в Лондоне.' },
+          { en: 'She has just finished homework.', translation: 'Она только что закончила домашку.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I have went there.', right: 'I have gone there.', explanation: 'После have/has — третья форма (gone).' },
+          { wrong: 'He have eaten.', right: 'He has eaten.', explanation: 'С he/she/it — has.' },
+        ],
+        summary: 'have/has + V3 — опыт, новости, незаконченный период',
+      },
+      {
+        lang: 'uz',
+        title: 'Present Perfect',
+        explanation:
+          'Present Perfect o‘tgan zamonni hozirgi bilan bog‘laydi: tajriba, so‘nggi xabarlar, tugallanmagan davr. Belgilar: ever, never, just, already, yet, since, for.',
+        formula: 'have/has + V3 (I/you/we/they → have, he/she/it → has)',
+        examples: [
+          { en: 'I have never been to London.', translation: 'Men hech qachon Londonga bo\'lmaganman.' },
+          { en: 'She has just finished homework.', translation: 'U hozirgina uy vazifasini tugatdi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I have went there.', right: 'I have gone there.', explanation: 'have/has dan keyin V3 (gone) kerak.' },
+          { wrong: 'He have eaten.', right: 'He has eaten.', explanation: 'he/she/it bilan has.' },
+        ],
+        summary: 'have/has + V3 — tajriba, xabar, tugallanmagan davr',
+      },
+    ],
+  },
+  {
+    slug: 'modal-verbs',
+    order: 16,
+    level: 'A2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Modal verbs (must / have to / should / might)',
+        explanation:
+          'Modals express obligation, advice and possibility. Must is strong obligation; have to is external rules; should is advice; might is a small chance.',
+        formula: 'modal + base verb  (no -s, no to)',
+        examples: [
+          { en: 'You must wear a helmet. (strong rule)', translation: 'Ты должен носить шлем (строгое правило).' },
+          { en: 'It might rain tomorrow.', translation: 'Завтра может пойти дождь.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She musts go.', right: 'She must go.', explanation: 'Modals never take -s.' },
+          { wrong: 'You should to sleep.', right: 'You should sleep.', explanation: 'After should use the base verb, no to.' },
+        ],
+        summary: 'must = должен; have to = надо по правилам; should = совет; might = может быть',
+      },
+      {
+        lang: 'ru',
+        title: 'Модальные глаголы (must / have to / should / might)',
+        explanation:
+          'Модальные глаголы выражают обязанность, совет и возможность. Must — сильная обязанность; have to — внешние правила; should — совет; might — маленький шанс.',
+        formula: 'модальный + инфинитив без to (без -s)',
+        examples: [
+          { en: 'You must wear a helmet.', translation: 'Ты должен носить шлем.' },
+          { en: 'It might rain tomorrow.', translation: 'Завтра может пойти дождь.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She musts go.', right: 'She must go.', explanation: 'Модальные глаголы не принимают -s.' },
+          { wrong: 'You should to sleep.', right: 'You should sleep.', explanation: 'После should — инфинитив без to.' },
+        ],
+        summary: 'must — должен; have to — по правилам; should — совет; might — возможно',
+      },
+      {
+        lang: 'uz',
+        title: 'Modal fe\'llar (must / have to / should / might)',
+        explanation:
+          'Modal fe\'llar majburiyat, maslahat va ehtimolni bildiradi. must — kuchli majburiyat; have to — tashqi qoidalar; should — maslahat; might — kichik ehtimol.',
+        formula: 'modal + asosiy fe\'l (to siz, -s siz)',
+        examples: [
+          { en: 'You must wear a helmet.', translation: 'Shlem kiyishingiz shart.' },
+          { en: 'It might rain tomorrow.', translation: 'Ertaga yomg\'ir yog\'ishi mumkin.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She musts go.', right: 'She must go.', explanation: 'Modal fe\'llar -s olmaydi.' },
+          { wrong: 'You should to sleep.', right: 'You should sleep.', explanation: 'should dan keyin to siz fe\'l.' },
+        ],
+        summary: 'must — shart; have to — qoidalar; should — maslahat; might — balki',
+      },
+    ],
+  },
+  {
+    slug: 'comparatives',
+    order: 17,
+    level: 'A2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Comparatives & Superlatives',
+        explanation:
+          'Comparatives compare two things: -er/more + than. Superlatives pick the best of a group: the -est/most. Use good → better → the best, bad → worse → the worst.',
+        formula: 'short adj: -er + than / the -est  |  long adj: more/most + adj',
+        examples: [
+          { en: 'This book is more interesting than that one.', translation: 'Эта книга интереснее той.' },
+          { en: 'She is the tallest girl in class.', translation: 'Она самая высокая девочка в классе.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She is more tall than me.', right: 'She is taller than me.', explanation: 'Short adjectives take -er, not more.' },
+          { wrong: 'He is the most fast runner.', right: 'He is the fastest runner.', explanation: 'Use the -est for short adjectives.' },
+        ],
+        summary: '-er/more … than; the -est/most — сравнение и превосходная степень',
+      },
+      {
+        lang: 'ru',
+        title: 'Сравнительная и превосходная степень',
+        explanation:
+          'Сравнительная степень сравнивает два предмета: -er/more + than. Превосходная выбирает лучший: the -est/most. good → better → the best, bad → worse → the worst.',
+        formula: 'короткое прил.: -er + than / the -est  |  длинное: more/most + прил.',
+        examples: [
+          { en: 'This book is more interesting than that one.', translation: 'Эта книга интереснее той.' },
+          { en: 'She is the tallest girl in class.', translation: 'Она самая высокая девочка в классе.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She is more tall than me.', right: 'She is taller than me.', explanation: 'Короткие прилагательные — с -er, не more.' },
+          { wrong: 'He is the most fast runner.', right: 'He is the fastest runner.', explanation: 'Для коротких — the -est.' },
+        ],
+        summary: '-er/more … than; the -est/most — сравнение и превосходная степень',
+      },
+      {
+        lang: 'uz',
+        title: 'Qiyosiy va ortiqcha daraja',
+        explanation:
+          'Qiyosiy daraja ikki narsani solishtiradi: -er/more + than. Ortiqcha daraja eng yaxshisini tanlaydi: the -est/most. good → better → the best.',
+        formula: 'qisqa sifat: -er + than / the -est  |  uzun: more/most + sifat',
+        examples: [
+          { en: 'This book is more interesting than that one.', translation: 'Bu kitob otdan qiziqroq.' },
+          { en: 'She is the tallest girl in class.', translation: 'U sinfdagi eng baland qiz.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She is more tall than me.', right: 'She is taller than me.', explanation: 'Qisqa sifatlarga -er, more emas.' },
+          { wrong: 'He is the most fast runner.', right: 'He is the fastest runner.', explanation: 'Qisqa sifatlar uchun the -est.' },
+        ],
+        summary: '-er/more … than; the -est/most — solishtirish darajasi',
+      },
+    ],
+  },
+  {
+    slug: 'countable-uncountable',
+    order: 18,
+    level: 'A2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Countable & Uncountable Nouns',
+        explanation:
+          'Countable nouns can be counted: one book, two books. Uncountable nouns (water, money, information) have no plural — use some/a piece of, never a/an or plural -s.',
+        formula: 'countable: a/an + one, many, few  |  uncountable: some, much, a piece of',
+        examples: [
+          { en: 'I bought two apples.', translation: 'Я купил два яблока.' },
+          { en: 'There is some water in the glass.', translation: 'В стакане есть вода.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I need an advice.', right: 'I need some advice.', explanation: 'Advice is uncountable — no a/an.' },
+          { wrong: 'How many money do you have?', right: 'How much money do you have?', explanation: 'Money is uncountable — use much, not many.' },
+        ],
+        summary: 'countable → a/an, many; uncountable → some, much, a piece of',
+      },
+      {
+        lang: 'ru',
+        title: 'Исчисляемые и неисчисляемые существительные',
+        explanation:
+          'Исчисляемые можно посчитать: one book, two books. Неисчисляемые (water, money, information) не имеют множественного числа — some/a piece of, без a/an и -s.',
+        formula: 'исчисл.: a/an, many, few  |  неисчисл.: some, much, a piece of',
+        examples: [
+          { en: 'I bought two apples.', translation: 'Я купил два яблока.' },
+          { en: 'There is some water in the glass.', translation: 'В стакане есть вода.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I need an advice.', right: 'I need some advice.', explanation: 'Advice неисчисляемое — без a/an.' },
+          { wrong: 'How many money do you have?', right: 'How much money do you have?', explanation: 'Money неисчисляемое — much, не many.' },
+        ],
+        summary: 'исчисл. → a/an, many; неисчисл. → some, much, a piece of',
+      },
+      {
+        lang: 'uz',
+        title: 'Sanaladigan va sanalmaydigan otlar',
+        explanation:
+          'Sanaladigan otlarni sanash mumkin: one book, two books. Sanalmaydigan otlar (water, money, information) ko\'plik shaklga ega emas — some/a piece of, a/an va -s siz.',
+        formula: 'sanaladigan: a/an, many  |  sanalmaydigan: some, much, a piece of',
+        examples: [
+          { en: 'I bought two apples.', translation: 'Men ikkita olma oldim.' },
+          { en: 'There is some water in the glass.', translation: 'Stakanda biroz suv bor.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I need an advice.', right: 'I need some advice.', explanation: 'Advice sanalmaydigan — a/an yo\'q.' },
+          { wrong: 'How many money do you have?', right: 'How much money do you have?', explanation: 'Money uchun much, many emas.' },
+        ],
+        summary: 'sanaladigan → a/an, many; sanalmaydigan → some, much, a piece of',
+      },
+    ],
+  },
+
+  // ================= B1 =================
+  {
+    slug: 'first-conditional',
+    order: 19,
+    level: 'B1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'First Conditional',
+        explanation:
+          'The first conditional talks about real, possible situations in the future. If-clause uses present simple, main clause uses will + verb.',
+        formula: 'If + present simple, will + verb  |  will + verb if + present simple',
+        examples: [
+          { en: 'If it rains, we will stay at home.', translation: 'Если пойдёт дождь, мы останемся дома.' },
+          { en: 'I will call you if I finish early.', translation: 'Я позвоню тебе, если закончу рано.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If it will rain, we stay home.', right: 'If it rains, we will stay home.', explanation: 'No will in the if-clause — present simple.' },
+          { wrong: 'If you study, you pass the exam.', right: 'If you study, you will pass the exam.', explanation: 'Main clause needs will for a real future result.' },
+        ],
+        summary: 'If + Present Simple, will + V — реальное будущее условие',
+      },
+      {
+        lang: 'ru',
+        title: 'First Conditional (условие первого типа)',
+        explanation:
+          'First Conditional говорит о реальных возможных ситуациях в будущем. В придаточном if — Present Simple, в главном — will + глагол.',
+        formula: 'If + Present Simple, will + глагол',
+        examples: [
+          { en: 'If it rains, we will stay at home.', translation: 'Если пойдёт дождь, мы останемся дома.' },
+          { en: 'I will call you if I finish early.', translation: 'Я позвоню тебе, если закончу рано.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If it will rain, we stay home.', right: 'If it rains, we will stay home.', explanation: 'В if-предложении не ставим will — только Present Simple.' },
+          { wrong: 'If you study, you pass the exam.', right: 'If you study, you will pass the exam.', explanation: 'В главном предложении нужно will.' },
+        ],
+        summary: 'If + Present Simple, will + V — реальное условие в будущем',
+      },
+      {
+        lang: 'uz',
+        title: 'First Conditional (birinchi shart)',
+        explanation:
+          'First Conditional kelajakdagi real, ehtimolli holatlar haqida. If-bandda hozirgi zamon, asosiy bandda will + fe\'l.',
+        formula: 'If + hozirgi zamon, will + fe\'l',
+        examples: [
+          { en: 'If it rains, we will stay at home.', translation: 'Agar yomg\'ir yog\'sa, uyda qolamiz.' },
+          { en: 'I will call you if I finish early.', translation: 'Erta tugatsam, senga qo\'ng\'iroq qilaman.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If it will rain, we stay home.', right: 'If it rains, we will stay home.', explanation: 'if-bandda will bo\'lmaydi — hozirgi zamon.' },
+          { wrong: 'If you study, you pass the exam.', right: 'If you study, you will pass the exam.', explanation: 'Asosiy bandda will kerak.' },
+        ],
+        summary: 'If + hozirgi zamon, will + V — kelajakdagi real shart',
+      },
+    ],
+  },
+  {
+    slug: 'second-conditional',
+    order: 20,
+    level: 'B1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Second Conditional',
+        explanation:
+          'The second conditional imagines unreal or unlikely present/future situations. If-clause uses past simple, main clause uses would + verb.',
+        formula: 'If + past simple, would + verb  |  would + verb if + past simple',
+        examples: [
+          { en: 'If I had more money, I would buy a car.', translation: 'Если бы у меня было больше денег, я бы купил машину.' },
+          { en: 'She would travel more if she had time.', translation: 'Она бы больше путешествовала, если бы у неё было время.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I will have money, I buy a car.', right: 'If I had money, I would buy a car.', explanation: 'Unreal condition → past simple in if, would in main clause.' },
+          { wrong: 'If I was you, I will go.', right: 'If I were you, I would go.', explanation: 'Use were (formal) and would.' },
+        ],
+        summary: 'If + Past Simple, would + V — нереальное/маловероятное условие',
+      },
+      {
+        lang: 'ru',
+        title: 'Second Conditional (условие второго типа)',
+        explanation:
+          'Second Conditional представляет нереальные или маловероятные ситуации в настоящем/будущем. В придаточном if — Past Simple, в главном — would + глагол.',
+        formula: 'If + Past Simple, would + глагол',
+        examples: [
+          { en: 'If I had more money, I would buy a car.', translation: 'Если бы у меня было больше денег, я бы купил машину.' },
+          { en: 'She would travel more if she had time.', translation: 'Она бы больше путешествовала, если бы у неё было время.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I will have money, I buy a car.', right: 'If I had money, I would buy a car.', explanation: 'Нереальное условие → Past Simple + would.' },
+          { wrong: 'If I was you, I will go.', right: 'If I were you, I would go.', explanation: 'Формально — were; в главном — would.' },
+        ],
+        summary: 'If + Past Simple, would + V — нереальное условие',
+      },
+      {
+        lang: 'uz',
+        title: 'Second Conditional (ikkinchi shart)',
+        explanation:
+          'Second Conditional hozirgi/kelajakdagi nereal yoki ehtimolsiz holatlarni tasavvur qiladi. If-bandda o‘tgan zamon, asosiy bandda would + fe\'l.',
+        formula: 'If + o‘tgan zamon, would + fe\'l',
+        examples: [
+          { en: 'If I had more money, I would buy a car.', translation: 'Agar mendagi pulim bo\'lsa, mashina olardim.' },
+          { en: 'She would travel more if she had time.', translation: 'Vaqti bo\'lsa, u ko\'proq sayohat qilardi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I will have money, I buy a car.', right: 'If I had money, I would buy a car.', explanation: 'Nereal shart → o‘tgan zamon + would.' },
+          { wrong: 'If I was you, I will go.', right: 'If I were you, I would go.', explanation: 'rasmiy holda were, asosiy bandda would.' },
+        ],
+        summary: 'If + o‘tgan zamon, would + V — nereal shart',
+      },
+    ],
+  },
+  {
+    slug: 'passive-voice',
+    order: 21,
+    level: 'B1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Passive Voice',
+        explanation:
+          'The passive puts the focus on the action or the receiver, not the doer. Form: be + past participle. Use by to name the doer when needed.',
+        formula: 'be (am/is/are/was/were/been/being) + V3 [+ by + agent]',
+        examples: [
+          { en: 'English is spoken in many countries.', translation: 'На английском говорят во многих странах.' },
+          { en: 'The letter was written by my grandmother.', translation: 'Письмо было написано моей бабушкой.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The house built in 1990.', right: 'The house was built in 1990.', explanation: 'Passive needs be + V3.' },
+          { wrong: 'It is made from China.', right: 'It is made in China.', explanation: 'Use "in" for places, "from" for material.' },
+        ],
+        summary: 'be + V3 — фокус на действии; by + тот, кто совершает',
+      },
+      {
+        lang: 'ru',
+        title: 'Пассивный залог (Passive Voice)',
+        explanation:
+          'Пассив переносит внимание на действие или получателя, а не на исполнителя. Форма: be + V3. Исполнителя вводим через by.',
+        formula: 'be (am/is/are/was/were/been) + V3 [+ by + исполнитель]',
+        examples: [
+          { en: 'English is spoken in many countries.', translation: 'На английском говорят во многих странах.' },
+          { en: 'The letter was written by my grandmother.', translation: 'Письмо было написано моей бабушкой.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The house built in 1990.', right: 'The house was built in 1990.', explanation: 'В пассиве нужен be + V3.' },
+          { wrong: 'This table is made of wood.', right: 'This table is made of wood.', explanation: 'of — материал, in — место.' },
+        ],
+        summary: 'be + V3 — фокус на действии; by + исполнитель',
+      },
+      {
+        lang: 'uz',
+        title: 'Otmash nisbat (Passive Voice)',
+        explanation:
+          'Passive e\'tiborni harakatga yoki qabul qiluvchiga qaratadi, ijrochiga emas. Shakl: be + V3. Ijrochini by bilan kiritamiz.',
+        formula: 'be (am/is/are/was/were/been) + V3 [+ by + ijrochi]',
+        examples: [
+          { en: 'English is spoken in many countries.', translation: 'Ingliz tili ko\'plab mamlakatlarda Gapiriladi.' },
+          { en: 'The letter was written by my grandmother.', translation: 'Xat mening buvimim tomonidan yozilgan edi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The house built in 1990.', right: 'The house was built in 1990.', explanation: 'Passive uchun be + V3 kerak.' },
+          { wrong: 'It is made by wood.', right: 'It is made of wood.', explanation: 'material uchun of, joy uchun in.' },
+        ],
+        summary: 'be + V3 — harakatga e\'tibor; by + ijrochi',
+      },
+    ],
+  },
+  {
+    slug: 'reported-speech',
+    order: 22,
+    level: 'B1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Reported Speech',
+        explanation:
+          'When we report what someone said, we usually move the verb one tense back: "I am tired" → He said he was tired. Pronouns and time words also change.',
+        formula: 'said (that) + clause  |  told + person + (that) + clause',
+        examples: [
+          { en: 'She said she was busy. (= "I am busy")', translation: 'Она сказала, что занята.' },
+          { en: 'He told me he would come. (= "I will come")', translation: 'Он сказал мне, что придёт.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She said she is busy.', right: 'She said she was busy.', explanation: 'Backshift: am → was after said.' },
+          { wrong: 'He said me that…', right: 'He told me that…', explanation: 'Use told + person, or said (that) without person.' },
+        ],
+        summary: 'said/told + сдвиг времени назад: am→was, will→would, can→could',
+      },
+      {
+        lang: 'ru',
+        title: 'Косвенная речь (Reported Speech)',
+        explanation:
+          'Передавая чужие слова, мы обычно сдвигаем время на шаг назад: "I am tired" → He said he was tired. Меняются также местоимения и слова времени.',
+        formula: 'said (that) + предложение  |  told + лицо + (that) + предложение',
+        examples: [
+          { en: 'She said she was busy.', translation: 'Она сказала, что занята.' },
+          { en: 'He told me he would come.', translation: 'Он сказал мне, что придёт.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She said she is busy.', right: 'She said she was busy.', explanation: 'Сдвиг: am → was после said.' },
+          { wrong: 'He said me that…', right: 'He told me that…', explanation: 'told + лицо, или said без лица.' },
+        ],
+        summary: 'said/told + сдвиг времени: am→was, will→would, can→could',
+      },
+      {
+        lang: 'uz',
+        title: 'Ko‘chirma nutq (Reported Speech)',
+        explanation:
+          'Boshqalar aytganini uzatishda zamonni odatda bir qadam orqaga siljitmiz: "I am tired" → He said he was tired. Olmoshlar va vaqt so‘zlari ham o‘zgaradi.',
+        formula: 'said (that) + gap  |  told + shaxs + (that) + gap',
+        examples: [
+          { en: 'She said she was busy.', translation: 'U band ekanini aytdi.' },
+          { en: 'He told me he would come.', translation: 'U menga kelishini aytdi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She said she is busy.', right: 'She said she was busy.', explanation: 'said dan keyin am → was.' },
+          { wrong: 'He said me that…', right: 'He told me that…', explanation: 'told + shaxs, yoki said shaxsiz.' },
+        ],
+        summary: 'said/told + vaqt siljishi: am→was, will→would, can→could',
+      },
+    ],
+  },
+  {
+    slug: 'relative-clauses',
+    order: 23,
+    level: 'B1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Relative Clauses',
+        explanation:
+          'Relative clauses add information about a noun. Who for people, which/that for things, where for places, whose for possession, when for time. In defining clauses we cannot drop the pronoun after a preposition.',
+        formula: 'noun + who/which/that/where/whose/when + clause',
+        examples: [
+          { en: 'The woman who lives next door is a doctor.', translation: 'Женщина, которая живёт рядом, — врач.' },
+          { en: 'This is the book that I bought yesterday.', translation: 'Это книга, которую я купил вчера.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The man which helped me.', right: 'The man who helped me.', explanation: 'Use who for people.' },
+          { wrong: 'The city where I born.', right: 'The city where I was born.', explanation: 'Need a full clause with subject and verb.' },
+        ],
+        summary: 'who — люди, which/that — вещи, where — места, whose — принадлежность',
+      },
+      {
+        lang: 'ru',
+        title: 'Придаточные определительные (Relative Clauses)',
+        explanation:
+          'Придаточные дают информацию о существительном. Who — для людей, which/that — для вещей, where — для мест, whose — для принадлежности, when — для времени.',
+        formula: 'существительное + who/which/that/where/whose/when + предложение',
+        examples: [
+          { en: 'The woman who lives next door is a doctor.', translation: 'Женщина, которая живёт рядом, — врач.' },
+          { en: 'This is the book that I bought yesterday.', translation: 'Это книга, которую я купил вчера.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The man which helped me.', right: 'The man who helped me.', explanation: 'Для людей — who.' },
+          { wrong: 'The city where I born.', right: 'The city where I was born.', explanation: 'Нужен полный оборот с подлежащим и сказуемым.' },
+        ],
+        summary: 'who — люди, which/that — вещи, where — места, whose — принадлежность',
+      },
+      {
+        lang: 'uz',
+        title: 'Relative Clauses (aniqlovchi gaplar)',
+        explanation:
+          'Relative gaplar ot haqida qo‘shimcha ma\'lumot beradi. who — odamlar, which/that — narsalar, where — joylar, whose — egalik, when — vaqt uchun.',
+        formula: 'ot + who/which/that/where/whose/when + gap',
+        examples: [
+          { en: 'The woman who lives next door is a doctor.', translation: 'Yonida yashovchi ayol shifokor.' },
+          { en: 'This is the book that I bought yesterday.', translation: 'Bu kecha olgan kitobim.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The man which helped me.', right: 'The man who helped me.', explanation: 'Odamlar uchun who.' },
+          { wrong: 'The city where I born.', right: 'The city where I was born.', explanation: 'To\'liq gap — ega va kesim kerak.' },
+        ],
+        summary: 'who — odam, which/that — narsa, where — joy, whose — egalik',
+      },
+    ],
+  },
+  {
+    slug: 'used-to-would',
+    order: 24,
+    level: 'B1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Used to / Would (past habits)',
+        explanation:
+          'Used to and would describe past habits or repeated actions that no longer happen. Would is only for repeated actions, not states.',
+        formula: 'used to + base verb  |  would + base verb (repeated actions only)',
+        examples: [
+          { en: 'I used to play football every day.', translation: 'Я раньше играл в футбол каждый день.' },
+          { en: 'When we were kids, we would walk to school.', translation: 'В детстве мы ходили в школу пешком.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I would live in Moscow.', right: 'I used to live in Moscow.', explanation: 'States need used to — would is for repeated actions.' },
+          { wrong: 'I am used to get up early.', right: 'I am used to getting up early.', explanation: 'Be used to + -ing means accustomed to.' },
+        ],
+        summary: 'used to = привычки/состояния в прошлом; would = только повторяющиеся действия',
+      },
+      {
+        lang: 'ru',
+        title: 'Used to / Would (привычки в прошлом)',
+        explanation:
+          'Used to и would описывают привычки или повторяющиеся действия в прошлом, которых больше нет. Would — только для повторяющихся действий, не для состояний.',
+        formula: 'used to + инфинитив  |  would + инфинитив (только повтор)',
+        examples: [
+          { en: 'I used to play football every day.', translation: 'Я раньше играл в футбол каждый день.' },
+          { en: 'When we were kids, we would walk to school.', translation: 'В детстве мы ходили в школу пешком.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I would live in Moscow.', right: 'I used to live in Moscow.', explanation: 'Для состояний — used to, would только для повторов.' },
+          { wrong: 'I am used to get up early.', right: 'I am used to getting up early.', explanation: 'Be used to + -ing — привыкнуть.' },
+        ],
+        summary: 'used to — привычки/состояния; would — только повторяющиеся действия',
+      },
+      {
+        lang: 'uz',
+        title: 'Used to / Would (o‘tgan odatlar)',
+        explanation:
+          'Used to va would endi mavjud bo\'lmagan o‘tgan zamondagi odatlar yoki takroriy harakatlarni bildiradi. Would faqat takroriy harakatlar uchun, holatlar uchun emas.',
+        formula: 'used to + asosiy fe\'l  |  would + asosiy fe\'l (faqat takror)',
+        examples: [
+          { en: 'I used to play football every day.', translation: 'Men ilgari har kuni futbol o\'ynardim.' },
+          { en: 'When we were kids, we would walk to school.', translation: 'Bolaligimizda maktabga piyoda borardik.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I would live in Moscow.', right: 'I used to live in Moscow.', explanation: 'Holatlar uchun used to, would faqat takrorlar uchun.' },
+          { wrong: 'I am used to get up early.', right: 'I am used to getting up early.', explanation: 'be used to + -ing — o\'rganib qolgan.' },
+        ],
+        summary: 'used to — odatlar/holatlar; would — faqat takroriy harakatlar',
+      },
+    ],
+  },
+
+  // ================= B2 =================
+  {
+    slug: 'third-conditional',
+    order: 25,
+    level: 'B2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Third Conditional',
+        explanation:
+          'The third conditional talks about unreal situations in the past — things that did not happen. If-clause uses past perfect, main clause uses would have + V3.',
+        formula: 'If + had + V3, would have + V3  |  would have + V3 if + had + V3',
+        examples: [
+          { en: 'If I had studied harder, I would have passed the exam.', translation: 'Если бы я учился усерднее, я бы сдал экзамен.' },
+          { en: 'She would have come if you had invited her.', translation: 'Она бы пришла, если бы ты её пригласил.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I would have studied, I passed.', right: 'If I had studied, I would have passed.', explanation: 'If-clause: had + V3; main: would have + V3.' },
+          { wrong: 'If I studied harder, I would have passed.', right: 'If I had studied harder, I would have passed.', explanation: 'Past unreal needs past perfect (had studied).' },
+        ],
+        summary: 'If + had + V3, would have + V3 — нереальное прошлое',
+      },
+      {
+        lang: 'ru',
+        title: 'Third Conditional (условие третьего типа)',
+        explanation:
+          'Third Conditional говорит о нереальных ситуациях в прошлом — о том, что не случилось. В придаточном if — Past Perfect, в главном — would have + V3.',
+        formula: 'If + had + V3, would have + V3',
+        examples: [
+          { en: 'If I had studied harder, I would have passed the exam.', translation: 'Если бы я учился усерднее, я бы сдал экзамен.' },
+          { en: 'She would have come if you had invited her.', translation: 'Она бы пришла, если бы ты её пригласил.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I would have studied, I passed.', right: 'If I had studied, I would have passed.', explanation: 'if → had + V3; главное → would have + V3.' },
+          { wrong: 'If I studied harder, I would have passed.', right: 'If I had studied harder, I would have passed.', explanation: 'Для прошлого нереального — Past Perfect.' },
+        ],
+        summary: 'If + had + V3, would have + V3 — нереальное прошлое',
+      },
+      {
+        lang: 'uz',
+        title: 'Third Conditional (uchinchi shart)',
+        explanation:
+          'Third Conditional o‘tgan zamondagi nereal holatlar — bo‘lmagan voqealar haqida. If-bandda Past Perfect, asosiy bandda would have + V3.',
+        formula: 'If + had + V3, would have + V3',
+        examples: [
+          { en: 'If I had studied harder, I would have passed the exam.', translation: 'Agar qattiqroq o‘qiganimda, imtihondan o‘tgan bo‘lardim.' },
+          { en: 'She would have come if you had invited her.', translation: 'Agar uni taklif qilgan bo‘lsangiz, u kelgan bo‘lardi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I would have studied, I passed.', right: 'If I had studied, I would have passed.', explanation: 'if → had + V3; asosiy → would have + V3.' },
+          { wrong: 'If I studied harder, I would have passed.', right: 'If I had studied harder, I would have passed.', explanation: 'o‘tgan nereal uchun Past Perfect kerak.' },
+        ],
+        summary: 'If + had + V3, would have + V3 — o‘tgan nereal holat',
+      },
+    ],
+  },
+  {
+    slug: 'mixed-conditionals',
+    order: 26,
+    level: 'B2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Mixed Conditionals',
+        explanation:
+          'Mixed conditionals combine different time frames. The most common: past condition → present result (If I had studied medicine, I would be a doctor now) and present condition → past result (If I spoke English, I would have got the job).',
+        formula: 'If + had + V3, would + base verb (now)  |  If + past simple, would have + V3',
+        examples: [
+          { en: 'If I had taken that job, I would be rich now.', translation: 'Если бы я тогда устроился на ту работу, я бы сейчас был богат.' },
+          { en: 'If she lived in Paris, she would have visited the museum.', translation: 'Если бы она жила в Париже, она бы посетила музей.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I had money, I would have bought it.', right: 'If I had money, I would buy it. / If I had had money, I would have bought it.', explanation: 'Match the time frames — don\'t mix accidentally.' },
+        ],
+        summary: 'Смешанные условия: if + Past Perfect → would + V (сейчас); if + Past Simple → would have + V3',
+      },
+      {
+        lang: 'ru',
+        title: 'Смешанные условные (Mixed Conditionals)',
+        explanation:
+          'Смешанные условные сочетают разные времена. Самый частый случай: условие в прошлом → результат в настоящем (If I had studied medicine, I would be a doctor now).',
+        formula: 'If + had + V3, would + V (сейчас)  |  If + Past Simple, would have + V3',
+        examples: [
+          { en: 'If I had taken that job, I would be rich now.', translation: 'Если бы я тогда устроился на ту работу, я бы сейчас был богат.' },
+          { en: 'If she lived in Paris, she would have visited the museum.', translation: 'Если бы она жила в Париже, она бы посетила музей.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I had money, I would have bought it.', right: 'If I had money, I would buy it.', explanation: 'Времена в частях должны соответствовать смыслу.' },
+        ],
+        summary: 'if + Past Perfect → would + V (сейчас); if + Past Simple → would have + V3',
+      },
+      {
+        lang: 'uz',
+        title: 'Aralashma shartlar (Mixed Conditionals)',
+        explanation:
+          'Aralashma shartlar turli vaqtni birlashtiradi. Eng keng tarqalgan: o‘tgan shart → hozirgi natija.',
+        formula: 'If + had + V3, would + V (hozir)  |  If + o‘tgan zamon, would have + V3',
+        examples: [
+          { en: 'If I had taken that job, I would be rich now.', translation: 'Agar o‘sha ishni olganimda, hozir boy bo‘lardim.' },
+          { en: 'If she lived in Paris, she would have visited the museum.', translation: 'Agar u Parijda yashagan bo‘lsa, muzeyga borgan bo‘lardi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'If I had money, I would have bought it.', right: 'If I had money, I would buy it.', explanation: 'Vaqtlar mazmunga mos kelishi kerak.' },
+        ],
+        summary: 'if + Past Perfect → would + V (hozir); if + Past Simple → would have + V3',
+      },
+    ],
+  },
+  {
+    slug: 'inversion',
+    order: 27,
+    level: 'B2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Inversion for Emphasis',
+        explanation:
+          'Inversion puts the auxiliary verb before the subject for dramatic effect. Common triggers: negative adverbials (never, rarely, hardly), so/such…that, not only…but also.',
+        formula: 'Never/Rarely/Seldom + auxiliary + subject + verb',
+        examples: [
+          { en: 'Never have I seen such a beautiful sunset.', translation: 'Никогда я не видел такого красивого заката.' },
+          { en: 'Not only did he lie, but he also blamed me.', translation: 'Он не только солгал, но и обвинил меня.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Never I have seen…', right: 'Never have I seen…', explanation: 'Auxiliary goes before the subject.' },
+          { wrong: 'Rarely she goes out.', right: 'Rarely does she go out.', explanation: 'Add the correct auxiliary (does/do/did/have).' },
+        ],
+        summary: 'Never/Rarely/Not only + aux + subject + verb — драматичный акцент',
+      },
+      {
+        lang: 'ru',
+        title: 'Инверсия для усиления (Inversion)',
+        explanation:
+          'Инверсия ставит вспомогательный глагол перед подлежащим для драматического эффекта. Триггеры: never, rarely, hardly, so/such…that, not only…but also.',
+        formula: 'Never/Rarely/Seldom + вспом. глагол + подлежащее + сказуемое',
+        examples: [
+          { en: 'Never have I seen such a beautiful sunset.', translation: 'Никогда я не видел такого красивого заката.' },
+          { en: 'Not only did he lie, but he also blamed me.', translation: 'Он не только солгал, но и обвинил меня.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Never I have seen…', right: 'Never have I seen…', explanation: 'Вспомогательный глагол идёт перед подлежащим.' },
+          { wrong: 'Rarely she goes out.', right: 'Rarely does she go out.', explanation: 'Нужен правильный вспомогательный (does/did/have).' },
+        ],
+        summary: 'Never/Rarely/Not only + aux + подлежащее + глагол — акцент',
+      },
+      {
+        lang: 'uz',
+        title: 'Inversion (urg‘ulash uchun)',
+        explanation:
+          'Inversion dramatik ta\'sir uchun yordamchi fe\'lni ega oldiga qo\'yadi. Triggerlar: never, rarely, hardly, so/such…that, not only…but also.',
+        formula: 'Never/Rarely/Seldom + yordamchi fe\'l + ega + fe\'l',
+        examples: [
+          { en: 'Never have I seen such a beautiful sunset.', translation: 'Men bunday go\'zal botishni hech qachon ko\'rmaganman.' },
+          { en: 'Not only did he lie, but he also blamed me.', translation: 'U nafaqat yolg\'on gapirdi, balki meni aybladi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Never I have seen…', right: 'Never have I seen…', explanation: 'Yordamchi fe\'l egadan oldin.' },
+          { wrong: 'Rarely she goes out.', right: 'Rarely does she go out.', explanation: 'To\'g\'ri yordamchi kerak (does/did/have).' },
+        ],
+        summary: 'Never/Rarely/Not only + yordamchi + ega + fe\'l — urg‘u',
+      },
+    ],
+  },
+  {
+    slug: 'participle-clauses',
+    order: 28,
+    level: 'B2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Participle Clauses (-ing / -ed)',
+        explanation:
+          'Participle clauses make sentences shorter and more formal. -ing for active meaning, -ed for passive. The subject of the participle must be the subject of the main clause.',
+        formula: 'Walking home, I saw a fox.  |  Built in 1900, the house is old.',
+        examples: [
+          { en: 'Knowing the answer, she raised her hand.', translation: 'Зная ответ, она подняла руку.' },
+          { en: 'Exhausted by the journey, they went straight to bed.', translation: 'Измученные дорогой, они сразу легли спать.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Walking home, a fox was seen.', right: 'Walking home, I saw a fox.', explanation: 'Dangling participle — subject must match.' },
+        ],
+        summary: '-ing = активное значение, -ed = пассивное; подлежащее совпадает',
+      },
+      {
+        lang: 'ru',
+        title: 'Причастные обороты (Participle Clauses)',
+        explanation:
+          'Причастные обороты делают фразы короче и формальнее. -ing — активное значение, -ed — пассивное. Подлежащее оборота должно совпадать с подлежащим главного предложения.',
+        formula: 'Walking home, I saw a fox.  |  Built in 1900, the house is old.',
+        examples: [
+          { en: 'Knowing the answer, she raised her hand.', translation: 'Зная ответ, она подняла руку.' },
+          { en: 'Exhausted by the journey, they went straight to bed.', translation: 'Измученные дорогой, они сразу легли спать.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Walking home, a fox was seen.', right: 'Walking home, I saw a fox.', explanation: 'Подлежащее должно совпадать — нет "висячего" оборота.' },
+        ],
+        summary: '-ing — активное значение, -ed — пассивное; подлежащее совпадает',
+      },
+      {
+        lang: 'uz',
+        title: 'Participle Clauses (-ing / -ed)',
+        explanation:
+          'Participle gaplar gapni qisqartiradi va rasmiylashtiradi. -ing — faol ma\'no, -ed — majhul ma\'no. Participle egasi asosiy gapning egasi bilan bir xil bo\'lishi kerak.',
+        formula: 'Walking home, I saw a fox.  |  Built in 1900, the house is old.',
+        examples: [
+          { en: 'Knowing the answer, she raised her hand.', translation: 'Javobni bilib, u qo\'lini ko\'tardi.' },
+          { en: 'Exhausted by the journey, they went straight to bed.', translation: 'Yo\'ldan charchagan holda, ular darhol yotishdi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Walking home, a fox was seen.', right: 'Walking home, I saw a fox.', explanation: 'Ega mos kelishi shart.' },
+        ],
+        summary: '-ing = faol, -ed = majhul; ega mos kelishi kerak',
+      },
+    ],
+  },
+  {
+    slug: 'cleft-sentences',
+    order: 29,
+    level: 'B2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Cleft Sentences',
+        explanation:
+          'Cleft sentences emphasize one part of a sentence by splitting it in two. It-clefts focus on the subject or object; wh-clefts focus on time, place, reason or manner.',
+        formula: 'It + be + emphasized part + that/who clause  |  What/When/Where + clause + be + …',
+        examples: [
+          { en: 'It was John who broke the window.', translation: 'Именно Джон разбил окно.' },
+          { en: 'What I need is a holiday.', translation: 'Что мне нужно — это отпуск.' },
+        ],
+        commonMistakes: [
+          { wrong: 'It John who broke…', right: 'It was John who broke…', explanation: 'Need be after It: It was/were…' },
+        ],
+        summary: 'It was…that / What…is — выделение важной части фразы',
+      },
+      {
+        lang: 'ru',
+        title: 'Расщеплённые предложения (Cleft Sentences)',
+        explanation:
+          'Расщеплённые предложения делят фразу надвое, чтобы выделить важную часть. It-cleft выделяет подлежащее или дополнение; wh-cleft — время, место, причину или образ действия.',
+        formula: 'It + be + выделенная часть + that/who  |  What/When/Where + … + be',
+        examples: [
+          { en: 'It was John who broke the window.', translation: 'Именно Джон разбил окно.' },
+          { en: 'What I need is a holiday.', translation: 'Что мне нужно — это отпуск.' },
+        ],
+        commonMistakes: [
+          { wrong: 'It John who broke…', right: 'It was John who broke…', explanation: 'После It нужен be: It was/were.' },
+        ],
+        summary: 'It was…that / What…is — выделение важной части',
+      },
+      {
+        lang: 'uz',
+        title: 'Cleft Sentences (ajratilgan gaplar)',
+        explanation:
+          'Cleft gaplar muhim qismini ajratib ko\'rsatish uchun gapni ikkiga bo\'ladi. It-cleft — ega yoki to\'ldiruvchini, wh-cleft — vaqt, joy, sababni ajratadi.',
+        formula: 'It + be + ajratilgan qism + that/who  |  What/When/Where + … + be',
+        examples: [
+          { en: 'It was John who broke the window.', translation: 'Derazani aynan Jon sindirgan.' },
+          { en: 'What I need is a holiday.', translation: 'Menga kerak bo\'lgan narsa — ta\'til.' },
+        ],
+        commonMistakes: [
+          { wrong: 'It John who broke…', right: 'It was John who broke…', explanation: 'It dan keyin be kerak: It was/were.' },
+        ],
+        summary: 'It was…that / What…is — muhim qismni ajratish',
+      },
+    ],
+  },
+  {
+    slug: 'wish-if-only',
+    order: 30,
+    level: 'B2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Wish / If Only',
+        explanation:
+          'Wish and if only express regrets and unreal wishes. Present wish → past simple; past regret → past perfect; future wish → would/could + verb.',
+        formula: 'wish/if only + past simple (now)  |  + had + V3 (past)  |  + would/could + V (future)',
+        examples: [
+          { en: 'I wish I had a car. (= but I don\'t)', translation: 'Жаль, у меня нет машины.' },
+          { en: 'If only I had studied harder. (= but I didn\'t)', translation: 'Если бы я тогда усерднее учился.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I wish I have a car.', right: 'I wish I had a car.', explanation: 'Wish about the present uses past simple.' },
+          { wrong: 'I wish I would have more time. (general)', right: 'I wish I had more time.', explanation: 'General wish → had, not would have.' },
+        ],
+        summary: 'wish/if only + Past Simple (сейчас), had + V3 (прошлое), would + V (будущее)',
+      },
+      {
+        lang: 'ru',
+        title: 'Wish / If Only (пожелания и сожаления)',
+        explanation:
+          'Wish и if only выражают сожаления и нереальные желания. О настоящем — Past Simple; о прошлом — Past Perfect; о будущем — would/could + глагол.',
+        formula: 'wish/if only + Past Simple (сейчас)  |  + had + V3 (прошлое)  |  + would/could + V (будущее)',
+        examples: [
+          { en: 'I wish I had a car.', translation: 'Жаль, у меня нет машины.' },
+          { en: 'If only I had studied harder.', translation: 'Если бы я тогда усерднее учился.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I wish I have a car.', right: 'I wish I had a car.', explanation: 'О настоящем — Past Simple.' },
+          { wrong: 'I wish I would have more time.', right: 'I wish I had more time.', explanation: 'Общее желание — had.' },
+        ],
+        summary: 'wish/if only + Past Simple (сейчас), had + V3 (прошлое), would + V (будущее)',
+      },
+      {
+        lang: 'uz',
+        title: 'Wish / If Only (istak va afsus)',
+        explanation:
+          'Wish va if only afsus va nereal istaklarni bildiradi. Hozirgi uchun — o‘tgan zamon; o‘tgan uchun — Past Perfect; kelajak uchun — would/could + fe\'l.',
+        formula: 'wish/if only + o‘tgan zamon (hozir)  |  + had + V3 (o‘tgan)  |  + would/could + V (kelajak)',
+        examples: [
+          { en: 'I wish I had a car.', translation: 'Afsuski, mashinam yo\'q.' },
+          { en: 'If only I had studied harder.', translation: 'Agar u payt qattiqroq o\'qiganimda.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I wish I have a car.', right: 'I wish I had a car.', explanation: 'Hozirgi istak uchun o‘tgan zamon.' },
+          { wrong: 'I wish I would have more time.', right: 'I wish I had more time.', explanation: 'Umumiy istak — had.' },
+        ],
+        summary: 'wish/if only + o‘tgan zamon (hozir), had + V3 (o‘tgan), would + V (kelajak)',
+      },
+    ],
+  },
+
+  // ================= C1 =================
+  {
+    slug: 'subjunctive',
+    order: 31,
+    level: 'C1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Subjunctive & Formal Structures',
+        explanation:
+          'The mandative subjunctive uses the base form of the verb after verbs of demand, recommendation and necessity: suggest, recommend, insist, essential that + subject + base verb. It appears mainly in formal English.',
+        formula: 'suggest/insist/essential that + subject + base verb (no -s, no to)',
+        examples: [
+          { en: 'The doctor suggested that he rest for a week.', translation: 'Врач посоветовал ему отдохнуть неделю.' },
+          { en: 'It is essential that she be informed immediately.', translation: 'Необходимо, чтобы её немедленно проинформировали.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I suggest that he goes home.', right: 'I suggest that he go home.', explanation: 'Subjunctive uses the base form — no -s.' },
+          { wrong: 'It is important that she to come.', right: 'It is important that she come.', explanation: 'No to and no -s after the subjunctive.' },
+        ],
+        summary: 'suggest/insist/essential that + подлежащее + базовая форма глагола',
+      },
+      {
+        lang: 'ru',
+        title: 'Сослагательное наклонение (Subjunctive)',
+        explanation:
+          'Mandative subjunctive использует начальную форму глагола после глаголов требования, рекомендации и необходимости: suggest, recommend, insist, essential that. Встречается в основном в формальном английском.',
+        formula: 'suggest/insist/essential that + подлежащее + начальная форма V',
+        examples: [
+          { en: 'The doctor suggested that he rest for a week.', translation: 'Врач посоветовал ему отдохнуть неделю.' },
+          { en: 'It is essential that she be informed immediately.', translation: 'Необходимо, чтобы её немедленно проинформировали.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I suggest that he goes home.', right: 'I suggest that he go home.', explanation: 'Subjunctive — начальная форма без -s.' },
+          { wrong: 'It is important that she to come.', right: 'It is important that she come.', explanation: 'Без to и без -s.' },
+        ],
+        summary: 'suggest/insist/essential that + подлежащее + начальная форма V',
+      },
+      {
+        lang: 'uz',
+        title: 'Subjunctive (rasmiy shart)',
+        explanation:
+          'Mandative subjunctive talab, maslahat va zarurat fe\'llaridan keyin fe\'lning asosiy shaklini ishlatadi: suggest, recommend, insist, essential that. Asosan rasmiy ingliz tilida uchraydi.',
+        formula: 'suggest/insist/essential that + ega + asosiy fe\'l shakli',
+        examples: [
+          { en: 'The doctor suggested that he rest for a week.', translation: 'Shifokor unga bir hafta dam olishni maslahat berdi.' },
+          { en: 'It is essential that she be informed immediately.', translation: 'Uning darhol xabardor qilinishi zarur.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I suggest that he goes home.', right: 'I suggest that he go home.', explanation: 'Subjunctive — -s siz asosiy shakl.' },
+          { wrong: 'It is important that she to come.', right: 'It is important that she come.', explanation: 'to va -s bo\'lmaydi.' },
+        ],
+        summary: 'suggest/insist/essential that + ega + asosiy fe\'l shakli',
+      },
+    ],
+  },
+  {
+    slug: 'nominalization',
+    order: 32,
+    level: 'C1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Nominalization',
+        explanation:
+          'Nominalization turns verbs and adjectives into nouns — a key feature of formal and academic English. It makes writing objective and compact: decide → decision, develop → development, possible → possibility.',
+        formula: 'verb → noun: decide → decision, develop → development, analyze → analysis',
+        examples: [
+          { en: 'The government\'s decision to raise taxes caused protest.', translation: 'Решение правительства поднять налоги вызвало протест.' },
+          { en: 'Further analysis of the data is required.', translation: 'Требуется дальнейший анализ данных.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The develop of the city…', right: 'The development of the city…', explanation: 'Use the noun form: development, not the verb develop.' },
+        ],
+        summary: 'Глаголы/прилагательные → существительные: decide→decision, develop→development',
+      },
+      {
+        lang: 'ru',
+        title: 'Номинализация',
+        explanation:
+          'Номинализация превращает глаголы и прилагательные в существительные — ключевой приём формального и академического английского. decide → decision, develop → development, possible → possibility.',
+        formula: 'глагол → существительное: decide → decision, develop → development',
+        examples: [
+          { en: 'The government\'s decision to raise taxes caused protest.', translation: 'Решение правительства поднять налоги вызвало протест.' },
+          { en: 'Further analysis of the data is required.', translation: 'Требуется дальнейший анализ данных.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The develop of the city…', right: 'The development of the city…', explanation: 'Нужна форма существительного: development.' },
+        ],
+        summary: 'Глаголы/прилагательные → существительные: decide→decision, develop→development',
+      },
+      {
+        lang: 'uz',
+        title: 'Nominalization (otlashtirish)',
+        explanation:
+          'Nominalization fe\'l va sifatlarni otlarga aylantiradi — rasmiy va akademik ingliz tilining asosiy uslubi. decide → decision, develop → development.',
+        formula: 'fe\'l → ot: decide → decision, develop → development',
+        examples: [
+          { en: 'The government\'s decision to raise taxes caused protest.', translation: 'Soliqlarni oshirish to\'g\'risidagi hukumat qarori norozilik keltirib chiqardi.' },
+          { en: 'Further analysis of the data is required.', translation: 'Ma\'lumotlarni yanada tahlil qilish talab qilinadi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'The develop of the city…', right: 'The development of the city…', explanation: 'Ot shakli kerak: development.' },
+        ],
+        summary: 'Fe\'l/sifat → ot: decide→decision, develop→development',
+      },
+    ],
+  },
+  {
+    slug: 'ellipsis-substitution',
+    order: 33,
+    level: 'C1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Ellipsis & Substitution',
+        explanation:
+          'Ellipsis omits words that are obvious from context; substitution replaces them with so, not, one/ones, do so or the like. Both make speech and writing concise and natural.',
+        formula: 'I like tea, but John doesn\'t.  |  "Is it raining?" — "I think so."',
+        examples: [
+          { en: 'She can speak French, and I can too. / She can, and so can I.', translation: 'Она говорит по-французски, и я тоже могу.' },
+          { en: '"Do you want coffee?" — "I\'d rather not."', translation: '«Хочешь кофе?» — «Я бы не хотел».' },
+        ],
+        commonMistakes: [
+          { wrong: 'I like tea, but John doesn\'t like.', right: 'I like tea, but John doesn\'t.', explanation: 'Ellipsis — drop the repeated verb entirely.' },
+        ],
+        summary: 'so / not / one / do so — замена и пропуск повторов',
+      },
+      {
+        lang: 'ru',
+        title: 'Эллипсис и замещение (Ellipsis & Substitution)',
+        explanation:
+          'Эллипсис опускает очевидные из контекста слова; замещение заменяет их на so, not, one/ones, do so. Оба приёма делают речь и письмо лаконичными.',
+        formula: 'I like tea, but John doesn\'t.  |  "I think so."',
+        examples: [
+          { en: 'She can speak French, and I can too.', translation: 'Она говорит по-французски, и я тоже могу.' },
+          { en: '"Do you want coffee?" — "I\'d rather not."', translation: '«Хочешь кофе?» — «Я бы не хотел».' },
+        ],
+        commonMistakes: [
+          { wrong: 'I like tea, but John doesn\'t like.', right: 'I like tea, but John doesn\'t.', explanation: 'Эллипсис — опускаем повтор глагола полностью.' },
+        ],
+        summary: 'so / not / one / do so — замещение и пропуск повторов',
+      },
+      {
+        lang: 'uz',
+        title: 'Ellipsis va Substitution',
+        explanation:
+          'Ellipsis kontekstdan aniq so\'zlarni tushirib qoldiradi; substitution ularni so, not, one/ones, do so bilan almashtiradi. Ikkalasi nutq va yozuvni ixcham qiladi.',
+        formula: 'I like tea, but John doesn\'t.  |  "I think so."',
+        examples: [
+          { en: 'She can speak French, and I can too.', translation: 'U fransuzcha gapiradi, men ham qila olaman.' },
+          { en: '"Do you want coffee?" — "I\'d rather not."', translation: '«Qahva xohlaysizmi?» — «Xohlamasdim».' },
+        ],
+        commonMistakes: [
+          { wrong: 'I like tea, but John doesn\'t like.', right: 'I like tea, but John doesn\'t.', explanation: 'Ellipsis — takror fe\'lni butunlay tushiramiz.' },
+        ],
+        summary: 'so / not / one / do so — takrorlarni almashtirish',
+      },
+    ],
+  },
+  {
+    slug: 'discourse-markers',
+    order: 34,
+    level: 'C1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Discourse Markers & Linking',
+        explanation:
+          'Discourse markers connect ideas and guide the listener: addition (moreover, furthermore), contrast (however, nevertheless), cause (therefore, consequently), example (for instance), sequence (firstly, subsequently).',
+        formula: 'however, moreover, therefore, for instance, firstly…',
+        examples: [
+          { en: 'The plan is risky; however, the rewards could be huge.', translation: 'План рискованный; однако награда может быть огромной.' },
+          { en: 'Sales fell; consequently, the company cut jobs.', translation: 'Продажи упали; следовательно, компания сократила штаты.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He is rich, however he is unhappy.', right: 'He is rich; however, he is unhappy.', explanation: 'However as a connector takes a semicolon or new sentence.' },
+        ],
+        summary: 'however/moreover/therefore/for instance — связки идей',
+      },
+      {
+        lang: 'ru',
+        title: 'Дискурсивные маркеры и связки (Discourse Markers)',
+        explanation:
+          'Дискурсивные маркеры связывают идеи и направляют слушателя: добавление (moreover), противопоставление (however, nevertheless), причина (therefore), пример (for instance).',
+        formula: 'however, moreover, therefore, for instance, firstly…',
+        examples: [
+          { en: 'The plan is risky; however, the rewards could be huge.', translation: 'План рискованный; однако награда может быть огромной.' },
+          { en: 'Sales fell; consequently, the company cut jobs.', translation: 'Продажи упали; следовательно, компания сократила штаты.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He is rich, however he is unhappy.', right: 'He is rich; however, he is unhappy.', explanation: 'However как связка — с точкой с запятой или новым предложением.' },
+        ],
+        summary: 'however/moreover/therefore/for instance — связки идей',
+      },
+      {
+        lang: 'uz',
+        title: 'Discourse Markers (bog\'lovchilar)',
+        explanation:
+          'Discourse markerlar g\'oyalarni bog\'laydi va tinglovchini yo\'naltiradi: qo\'shish (moreover), zid (however, nevertheless), sabab (therefore), misol (for instance).',
+        formula: 'however, moreover, therefore, for instance, firstly…',
+        examples: [
+          { en: 'The plan is risky; however, the rewards could be huge.', translation: 'Reja xavfli; ammo mukofot ulkan bo\'lishi mumkin.' },
+          { en: 'Sales fell; consequently, the company cut jobs.', translation: 'Savdo tushdi; natijada kompaniya xodimlarni qisqartirdi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He is rich, however he is unhappy.', right: 'He is rich; however, he is unhappy.', explanation: 'however bog\'lovchi sifatida nuqtali vergul yoki yangi gap bilan.' },
+        ],
+        summary: 'however/moreover/therefore/for instance — g\'oyalarni bog\'lash',
+      },
+    ],
+  },
+  {
+    slug: 'passive-causative',
+    order: 35,
+    level: 'C1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Advanced Passive & Causative',
+        explanation:
+          'Beyond basic be + V3, advanced passives appear in all tenses and with modal verbs: is being built, has been reported, must be done. The causative have/get + object + V3 means arranging for someone else to do something.',
+        formula: 'have/get + object + V3  (= arrange for someone to do it)',
+        examples: [
+          { en: 'I had my car serviced yesterday.', translation: 'Вчера мне обслужили машину (сделали это для меня).' },
+          { en: 'The report must be submitted by Friday.', translation: 'Отчёт должен быть подан до пятницы.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I made my hair cut.', right: 'I had my hair cut.', explanation: 'Causative: have/get + object + V3.' },
+        ],
+        summary: 'have/get + object + V3 — «сделать так, чтобы кто-то сделал»',
+      },
+      {
+        lang: 'ru',
+        title: 'Продвинутый пассив и каузатив',
+        explanation:
+          'Помимо базового be + V3, продвинутый пассив встречается во всех временах и с модальными глаголами. Каузатив have/get + object + V3 означает «устроить, чтобы кто-то сделал».',
+        formula: 'have/get + дополнение + V3 (= поручить кому-то сделать)',
+        examples: [
+          { en: 'I had my car serviced yesterday.', translation: 'Вчера мне обслужили машину.' },
+          { en: 'The report must be submitted by Friday.', translation: 'Отчёт должен быть подан до пятницы.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I made my hair cut.', right: 'I had my hair cut.', explanation: 'Каузатив: have/get + дополнение + V3.' },
+        ],
+        summary: 'have/get + дополнение + V3 — «поручить сделать»',
+      },
+      {
+        lang: 'uz',
+        title: 'Kengaytirilgan passive va causative',
+        explanation:
+          'Oddiy be + V3 dan tashqari, kengaytirilgan passive barcha zamonlarda va modal fe\'llar bilan uchraydi. Causative have/get + object + V3 — birovga topshiriq berish ma\'nosini bildiradi.',
+        formula: 'have/get + to\'ldiruvchi + V3 (= birovga qildirish)',
+        examples: [
+          { en: 'I had my car serviced yesterday.', translation: 'Kecha mashinamni servis qildirdim.' },
+          { en: 'The report must be submitted by Friday.', translation: 'Hisobot juma kunigacha topshirilishi kerak.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I made my hair cut.', right: 'I had my hair cut.', explanation: 'Causative: have/get + to\'ldiruvchi + V3.' },
+        ],
+        summary: 'have/get + to\'ldiruvchi + V3 — «qildirib topshirish»',
+      },
+    ],
+  },
+
+  // ================= C2 =================
+  {
+    slug: 'formal-inversion',
+    order: 36,
+    level: 'C2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Formal Inversion & Negative Adverbials',
+        explanation:
+          'At C2 level, inversion extends beyond emphasis: negative adverbials (under no circumstances, at no time, little), conditional structures without if (had I known, were it not for, should you need), and place adverbials (into the room walked…).',
+        formula: 'Under no circumstances + aux + S + V  |  Had I known… = If I had known…  |  Were it not for… = If it were not for…',
+        examples: [
+          { en: 'Under no circumstances should you open this door.', translation: 'Ни при каких обстоятельствах не открывайте эту дверь.' },
+          { en: 'Had I known about the delay, I would have left earlier.', translation: 'Знай я о задержке, я бы уехал раньше.' },
+          { en: 'Little did she know what awaited her.', translation: 'Мало она знала, что её ждёт.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Were I you I would apologize — mixed registers.', right: 'Were I you, I would apologize.', explanation: 'Formal inversion drops if and puts the verb first.' },
+        ],
+        summary: 'Had I…/Were it…/Should you… — formal inversion without if',
+      },
+      {
+        lang: 'ru',
+        title: 'Формальная инверсия и отрицательные наречия',
+        explanation:
+          'На уровне C2 инверсия выходит за рамки усиления: отрицательные наречия (under no circumstances, at no time, little), условные конструкции без if (had I known, were it not for, should you need) и обстоятельства места.',
+        formula: 'Under no circumstances + aux + подл. + V  |  Had I known… = If I had known…',
+        examples: [
+          { en: 'Under no circumstances should you open this door.', translation: 'Ни при каких обстоятельствах не открывайте эту дверь.' },
+          { en: 'Had I known about the delay, I would have left earlier.', translation: 'Знай я о задержке, я бы уехал раньше.' },
+          { en: 'Little did she know what awaited her.', translation: 'Мало она знала, что её ждёт.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Were I you I would apologize — mixed registers.', right: 'Were I you, I would apologize.', explanation: 'Формальная инверсия убирает if и ставит глагол первым.' },
+        ],
+        summary: 'Had I…/Were it…/Should you… — формальная инверсия без if',
+      },
+      {
+        lang: 'uz',
+        title: 'Rasmiy inversion va inkor ravishlari',
+        explanation:
+          'C2 darajasida inversion urg\'ulashdan tashqariga chiqadi: inkor ravishlar (under no circumstances, at no time, little), if siz shartli konstruksiyalar (had I known, were it not for, should you need).',
+        formula: 'Under no circumstances + yordamchi + ega + V  |  Had I known… = If I had known…',
+        examples: [
+          { en: 'Under no circumstances should you open this door.', translation: 'Hech qanday holatda bu eshikni ochmang.' },
+          { en: 'Had I known about the delay, I would have left earlier.', translation: 'Kechikish haqida bilganimda, oldinroq ketgan bo\'lardim.' },
+          { en: 'Little did she know what awaited her.', translation: 'U uni nima kutayotganini deyarli bilmasdi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Were I you I would apologize — mixed registers.', right: 'Were I you, I would apologize.', explanation: 'Rasmiy inversion if ni olib tashlaydi va fe\'lni oldinga qo\'yadi.' },
+        ],
+        summary: 'Had I…/Were it…/Should you… — if siz rasmiy inversion',
+      },
+    ],
+  },
+  {
+    slug: 'aspect-nuance',
+    order: 37,
+    level: 'C2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Aspect & Modal Nuance',
+        explanation:
+          'At C2 you choose between near-synonymous forms for precise meaning: be to vs be going to (formal arrangement vs intention), would rather vs prefer, keep + -ing (annoying habit), be about to, seem to. Aspect choice signals attitude and register.',
+        formula: 'be to + V = formal arrangement  |  be going to = intention  |  would rather + V = preference',
+        examples: [
+          { en: 'The president is to visit the region next week.', translation: 'Президент должен посетить регион на следующей неделе (официально).' },
+          { en: 'He keeps interrupting me — it is really annoying.', translation: 'Он постоянно меня перебивает — это раздражает.' },
+          { en: 'I would rather not discuss it now.', translation: 'Я бы предпочёл не обсуждать это сейчас.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I would rather stay home than going out.', right: 'I would rather stay home than go out.', explanation: 'would rather + bare infinitive on both sides.' },
+        ],
+        summary: 'be to / be going to / would rather / keep + -ing — precise form choice',
+      },
+      {
+        lang: 'ru',
+        title: 'Нюансы вида и модальности (Aspect & Modal Nuance)',
+        explanation:
+          'На уровне C2 вы выбираете между почти синонимичными формами ради точного смысла: be to vs be going to, would rather vs prefer, keep + -ing (раздражающая привычка), be about to. Выбор вида сигналит об отношении и стиле.',
+        formula: 'be to + V = официальное решение  |  be going to = намерение  |  would rather + V = предпочтение',
+        examples: [
+          { en: 'The president is to visit the region next week.', translation: 'Президент должен посетить регион на следующей неделе.' },
+          { en: 'He keeps interrupting me.', translation: 'Он постоянно меня перебивает.' },
+          { en: 'I would rather not discuss it now.', translation: 'Я бы предпочёл не обсуждать это сейчас.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I would rather stay home than going out.', right: 'I would rather stay home than go out.', explanation: 'would rather + инфинитив без to с обеих сторон.' },
+        ],
+        summary: 'be to / be going to / would rather / keep + -ing — точный выбор',
+      },
+      {
+        lang: 'uz',
+        title: 'Aspect va modal ohang (nuance)',
+        explanation:
+          'C2 da siz aniq ma\'no uchun deyarli sinonim shakllar orasidan tanlaysiz: be to vs be going to, would rather vs prefer, keep + -ing. Shakl tanlovi munosabat va uslubni bildiradi.',
+        formula: 'be to + V = rasmiy kelishuv  |  be going to = niyat  |  would rather + V = afzal ko\'rish',
+        examples: [
+          { en: 'The president is to visit the region next week.', translation: 'Prezident keyingi hafta hududni ziyorat qilishi rejalashtirilgan.' },
+          { en: 'He keeps interrupting me.', translation: 'U meni doimo so\'zini bo\'lib turadi.' },
+          { en: 'I would rather not discuss it now.', translation: 'Men hozir buni muhokama qilmasdim.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I would rather stay home than going out.', right: 'I would rather stay home than go out.', explanation: 'would rather + to\'ldiriluvchsiz fe\'l ikkala tomonda.' },
+        ],
+        summary: 'be to / be going to / would rather / keep + -ing — aniq tanlov',
+      },
+    ],
+  },
+  {
+    slug: 'hedging-politeness',
+    order: 38,
+    level: 'C2',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Hedging & Diplomatic Language',
+        explanation:
+          'Hedging softens claims and disagreements — essential in academic and professional English. Devices: modal verbs (may, might, could), vague language (somewhat, rather, to some extent), and tentative phrases (it seems that, I am inclined to think, with respect).',
+        formula: 'It seems that…  |  I am inclined to believe…  |  somewhat/rather/to a certain extent',
+        examples: [
+          { en: 'The results would seem to suggest a different interpretation.', translation: 'Результаты, похоже, указывают на другую интерпретацию.' },
+          { en: 'I am not entirely convinced by your argument.', translation: 'Я не полностью убеждён вашим аргументом.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Your idea is wrong. (too blunt)', right: 'I see your point, though I have some reservations.', explanation: 'Hedge disagreement: acknowledge first, qualify second.' },
+        ],
+        summary: 'It seems / I am inclined to / somewhat — softening claims',
+      },
+      {
+        lang: 'ru',
+        title: 'Смягчение и дипломатичный язык (Hedging)',
+        explanation:
+          'Хеджирование смягчает утверждения и разногласия — обязательно в академическом и деловом английском. Средства: модальные глаголы, размытые слова (somewhat, rather) и осторожные обороты (it seems that, I am inclined to think).',
+        formula: 'It seems that…  |  I am inclined to believe…  |  somewhat/rather/to a certain extent',
+        examples: [
+          { en: 'The results would seem to suggest a different interpretation.', translation: 'Результаты, похоже, указывают на другую интерпретацию.' },
+          { en: 'I am not entirely convinced by your argument.', translation: 'Я не полностью убеждён вашим аргументом.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Your idea is wrong.', right: 'I see your point, though I have some reservations.', explanation: 'Смягчаем несогласие: сначала признание, потом оговорка.' },
+        ],
+        summary: 'It seems / I am inclined to / somewhat — смягчение утверждений',
+      },
+      {
+        lang: 'uz',
+        title: 'Hedging va diplomatik til',
+        explanation:
+          'Hedging da\'volarni va kelishmovchiliklarni yumshatadi — akademik va professional ingliz tilida zarur. Vositalar: modal fe\'llar, noaniq so\'zlar (somewhat, rather) va ehtiyotkor iboralar (it seems that).',
+        formula: 'It seems that…  |  I am inclined to believe…  |  somewhat/rather/to a certain extent',
+        examples: [
+          { en: 'The results would seem to suggest a different interpretation.', translation: 'Natijalar, ko\'rinib turibdiki, boshqa talqinni taklif qiladi.' },
+          { en: 'I am not entirely convinced by your argument.', translation: 'Men sizning dalilingizga to\'liq ishonmayapman.' },
+        ],
+        commonMistakes: [
+          { wrong: 'Your idea is wrong.', right: 'I see your point, though I have some reservations.', explanation: 'Kelishmovchilikni yumshatish: avval tan olish, keyin ogohlantirish.' },
+        ],
+        summary: 'It seems / I am inclined to / somewhat — da\'volarni yumshatish',
+      },
+    ],
+  },
 ];
