@@ -17,6 +17,7 @@ export function Onboarding() {
     activities: [] as string[],
   });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const set = (k: string, v: any) => setData((d) => ({ ...d, [k]: v }));
@@ -30,12 +31,18 @@ export function Onboarding() {
 
   const finish = async () => {
     setLoading(true);
+    setError('');
     try {
+      // onboarding answers are coarse — map them onto CEFR levels
+      const levelMap: Record<string, string> = { zero: 'A0', some: 'A1', test: 'unknown' };
       await api.patch('/users/me/onboarding', {
         ...data,
+        level: levelMap[data.level] ?? 'unknown',
         activities: data.activities.join(','),
       });
-      navigate('/placement');
+      navigate(data.level === 'test' ? '/placement' : '/roadmap');
+    } catch (err: any) {
+      setError(err.response?.data?.message ?? t('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -133,6 +140,7 @@ export function Onboarding() {
           </div>
         )}
 
+        {error && <div className="text-red-500 text-sm mt-4">{error}</div>}
         <div className="flex justify-between mt-8">
           <button className="btn-ghost" onClick={() => step > 0 ? setStep(step - 1) : navigate('/dashboard')} disabled={step === 0 && loading}>
             {t('common.back')}

@@ -64,7 +64,7 @@ export function PlacementTest() {
           </div>
         )}
         {!guest && (
-          <button className="btn-primary mt-4" onClick={() => navigate('/onboarding')}>
+          <button className="btn-primary mt-4" onClick={() => navigate('/level-select')}>
             {t('placement.startLearning')} <ChevronRight size={16} />
           </button>
         )}
@@ -84,7 +84,7 @@ export function PlacementTest() {
       ) : questions.length === 0 ? (
         <div className="card p-8 text-center">
           <p className="text-slate-500 mb-4">{t('placement.noQuestions')}</p>
-          <button className="btn-primary" onClick={() => navigate(guest ? '/level-select' : '/onboarding')}>{t('common.skip')}</button>
+          <button className="btn-primary" onClick={() => navigate('/level-select')}>{t('common.skip')}</button>
         </div>
       ) : !q ? null : (
         <>
