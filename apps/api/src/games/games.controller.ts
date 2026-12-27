@@ -35,7 +35,8 @@ export class GamesController {
   @Get(':slug')
   async game(@Param('slug') slug: string) {
     const game = await this.prisma.game.findUnique({ where: { slug } });
-    if (!game || game.status !== 'PUBLISHED') throw new BadRequestException('Game not found');
+    if (!game || game.status !== 'PUBLISHED')
+      throw new BadRequestException('Game not found');
     return game;
   }
 
@@ -50,7 +51,8 @@ export class GamesController {
     @Body() dto: GameResultDto,
   ) {
     const game = await this.prisma.game.findUnique({ where: { slug } });
-    if (!game || game.status !== 'PUBLISHED') throw new BadRequestException('Game not found');
+    if (!game || game.status !== 'PUBLISHED')
+      throw new BadRequestException('Game not found');
 
     // Sanity cap: score cannot exceed questions answered * 100 (or a flat cap).
     const cap = dto.questionsAnswered ? dto.questionsAnswered * 100 : 5000;
@@ -75,17 +77,34 @@ export class GamesController {
       }),
       this.prisma.user.update({
         where: { id: user.id },
-        data: { xp: { increment: xpEarned }, coins: { increment: coinsEarned } },
+        data: {
+          xp: { increment: xpEarned },
+          coins: { increment: coinsEarned },
+        },
       }),
       ...(xpEarned > 0
-        ? [this.prisma.xPTransaction.create({
-            data: { userId: user.id, amount: xpEarned, reason: 'GAME', sourceId: game.id },
-          })]
+        ? [
+            this.prisma.xPTransaction.create({
+              data: {
+                userId: user.id,
+                amount: xpEarned,
+                reason: 'GAME',
+                sourceId: game.id,
+              },
+            }),
+          ]
         : []),
       ...(coinsEarned > 0
-        ? [this.prisma.coinTransaction.create({
-            data: { userId: user.id, amount: coinsEarned, reason: 'GAME', sourceId: game.id },
-          })]
+        ? [
+            this.prisma.coinTransaction.create({
+              data: {
+                userId: user.id,
+                amount: coinsEarned,
+                reason: 'GAME',
+                sourceId: game.id,
+              },
+            }),
+          ]
         : []),
     ]);
 

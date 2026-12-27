@@ -3,11 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
+import { useAuth } from '../store/auth';
+import { isGuest, saveGuest } from '../lib/guest';
 import { GraduationCap, ChevronRight } from 'lucide-react';
 
 export function PlacementTest() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { token } = useAuth();
+  const guest = isGuest() && !token;
   const [qi, setQi] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<any>(null);
@@ -18,24 +22,52 @@ export function PlacementTest() {
     retry: false,
   });
 
-  const submitAnswers = (finalAnswers: Record<string, string>) =>
-    api.post('/exams/placement/submit', {
+  const submitAnswers = (finalAnswers: Record<string, string>) => {
+    const payload = {
       answers: Object.entries(finalAnswers).map(([questionId, answer]) => ({ questionId, answer })),
-    }).then((r) => setResult(r.data));
+    };
+    return api
+      .post(guest ? '/exams/placement/guest' : '/exams/placement/submit', payload)
+      .then((r) => setResult(r.data));
+  };
 
   const submit = { mutate: () => submitAnswers(answers) };
 
   const questions = test?.questions ?? [];
 
   if (result) {
+    const recommended = result.recommendedLevel ?? result.level;
     return (
       <div className="max-w-lg mx-auto card p-8 text-center animate-pop">
         <GraduationCap size={48} className="mx-auto text-primary-500 mb-4" />
-        <h1 className="text-2xl font-extrabold mb-2">{t('placement.result', { level: result.level })}</h1>
-        <p className="text-slate-500 mb-1">{t('placement.score', { score: result.score })} — {result.correct}/{result.total}</p>
-        <button className="btn-primary mt-4" onClick={() => navigate('/onboarding')}>
-          {t('placement.startLearning')} <ChevronRight size={16} />
-        </button>
+        <h1 className="text-2xl font-extrabold mb-2">
+          {t('placement.result', { level: result.estimatedLevel ?? result.level })}
+        </h1>
+        <p className="text-slate-500 mb-1">
+          {t('placement.score', { score: result.score })} — {result.correct}/{result.total}
+        </p>
+        <p className="text-sm text-slate-400 mb-1">{t('placement.approximate')}</p>
+        {guest && (
+          <div className="flex gap-2 justify-center mt-3">
+            <button
+              className="btn-primary"
+              onClick={() => {
+                saveGuest({ level: recommended });
+                navigate('/lesson-start');
+              }}
+            >
+              {t('placement.startLearning')} <ChevronRight size={16} />
+            </button>
+            <button className="btn-secondary" onClick={() => navigate('/level-select')}>
+              {t('placement.chooseLevel')}
+            </button>
+          </div>
+        )}
+        {!guest && (
+          <button className="btn-primary mt-4" onClick={() => navigate('/onboarding')}>
+            {t('placement.startLearning')} <ChevronRight size={16} />
+          </button>
+        )}
       </div>
     );
   }
@@ -52,7 +84,7 @@ export function PlacementTest() {
       ) : questions.length === 0 ? (
         <div className="card p-8 text-center">
           <p className="text-slate-500 mb-4">{t('placement.noQuestions')}</p>
-          <button className="btn-primary" onClick={() => navigate('/onboarding')}>{t('common.skip')}</button>
+          <button className="btn-primary" onClick={() => navigate(guest ? '/level-select' : '/onboarding')}>{t('common.skip')}</button>
         </div>
       ) : !q ? null : (
         <>

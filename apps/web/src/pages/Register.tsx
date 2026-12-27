@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { useAuth } from '../store/auth';
+import { getGuest, guestSnapshot, clearGuest } from '../lib/guest';
 
 export function Register() {
   const { t } = useTranslation();
@@ -22,6 +23,14 @@ export function Register() {
     try {
       const r = await api.post('/auth/register', { name, email, password });
       setAuth(r.data.accessToken, r.data.user);
+      // transfer guest progress (lessons, XP, mistakes) into the new account
+      const guest = getGuest();
+      if (!guest.synced && (guest.lessons.length > 0 || guest.xp > 0 || guest.mistakes.length > 0)) {
+        try {
+          await api.post('/progress/sync-guest', guestSnapshot());
+          clearGuest();
+        } catch { /* sync is best-effort; progress stays in localStorage */ }
+      }
       navigate('/onboarding');
     } catch (err: any) {
       setError(err.response?.data?.message ?? t('errors.generic'));

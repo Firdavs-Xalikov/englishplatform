@@ -12,6 +12,14 @@ export function Stats() {
     queryKey: ['gamification-stats'],
     queryFn: async () => (await api.get('/gamification/stats')).data,
   });
+  const { data: mastery } = useQuery({
+    queryKey: ['topic-mastery'],
+    queryFn: async () => (await api.get('/adaptive/mastery')).data,
+  });
+  const { data: gaps } = useQuery({
+    queryKey: ['adaptive-gaps'],
+    queryFn: async () => (await api.get('/adaptive/gaps')).data,
+  });
 
   if (!data) return <div className="text-center py-20 text-slate-400">{t('common.loading')}</div>;
 
@@ -52,6 +60,49 @@ export function Stats() {
           </div>
         ))}
       </div>
+
+      {/* Mastery by topic */}
+      <div className="card p-5 mb-6">
+        <h2 className="font-bold mb-4">{t('stats.masteryTitle')}</h2>
+        {!mastery?.length ? (
+          <p className="text-sm text-slate-500">{t('stats.masteryEmpty')}</p>
+        ) : (
+          <div className="space-y-2">
+            {mastery
+              .filter((m: any) => m.attempts > 0)
+              .sort((a: any, b: any) => a.score - b.score)
+              .map((m: any) => (
+                <div key={m.topicKey} className="flex items-center gap-3">
+                  <span className="text-sm font-medium w-40 truncate">{m.topicKey.replace(/^(grammar|vocab|skill):/, '')}</span>
+                  <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        m.score >= 80 ? 'bg-emerald-500' : m.score >= 60 ? 'bg-sky-500' : m.score >= 40 ? 'bg-orange-400' : 'bg-rose-400'
+                      }`}
+                      style={{ width: `${m.score}%` }}
+                    />
+                  </div>
+                  <span className="text-xs font-bold w-10 text-right">{m.score}%</span>
+                  <span className="text-[10px] text-slate-400 w-24">{t(`mastery.${m.category}`)}</span>
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
+
+      {/* Knowledge gaps */}
+      {gaps?.weakTopics?.length > 0 && (
+        <div className="card p-5 mb-6">
+          <h2 className="font-bold mb-3">{t('stats.weakTopics')}</h2>
+          <div className="flex flex-wrap gap-2">
+            {gaps.weakTopics.slice(0, 8).map((w: any) => (
+              <span key={w.topicKey} className="badge bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300">
+                {w.slug ?? w.topicKey} · {w.mastery}%
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="card p-5">
         <h2 className="font-bold mb-4">{t('stats.weeklyXp')}</h2>

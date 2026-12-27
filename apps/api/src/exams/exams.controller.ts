@@ -37,8 +37,9 @@ export class ExamsController {
   }
 
   /** Placement test: the seeded 'placement' exam, excluded from the public exam list flow. */
+  @Public()
   @Get('placement')
-  async placement(@CurrentUser() user: AuthUser, @Query('lang') lang = 'en') {
+  async placement(@Query('lang') lang = 'en') {
     const exam = await this.prisma.exam.findUnique({
       where: { slug: 'placement' },
       include: {
@@ -60,7 +61,11 @@ export class ExamsController {
         prompt: pickJson(q.prompt, lang),
         payload: stripSecrets(q.payload),
         points: q.points,
-        answers: q.answers.map((a) => ({ id: a.id, text: a.text, order: a.order })),
+        answers: q.answers.map((a) => ({
+          id: a.id,
+          text: a.text,
+          order: a.order,
+        })),
       })),
     };
   }
@@ -76,26 +81,37 @@ export class ExamsController {
     });
     if (!exam) throw new BadRequestException('Placement test not available');
 
-    const answerMap = new Map(body.answers.map((a) => [a.questionId, a.answer]));
+    const answerMap = new Map(
+      body.answers.map((a) => [a.questionId, a.answer]),
+    );
     let correct = 0;
     for (const q of exam.questions) {
       const submitted = answerMap.get(q.id);
       const isCorrect =
         q.answers.length > 0
           ? q.answers.some(
-              (ca) => ca.id === submitted || String(ca.text).toLowerCase() === String(submitted ?? '').toLowerCase(),
+              (ca) =>
+                ca.id === submitted ||
+                String(ca.text).toLowerCase() ===
+                  String(submitted ?? '').toLowerCase(),
             )
-          : gradeExercise({ type: q.type, payload: q.payload }, submitted).correct;
+          : gradeExercise({ type: q.type, payload: q.payload }, submitted)
+              .correct;
       if (isCorrect) correct++;
     }
-    const percent = exam.questions.length ? Math.round((correct / exam.questions.length) * 100) : 0;
-    // A0-track placement: high score means ready for A1 material
-    const level = percent >= 60 ? 'A1' : 'A0';
+    const percent = exam.questions.length
+      ? Math.round((correct / exam.questions.length) * 100)
+      : 0;
+    const { estimated, recommended } = estimateLevel(percent);
 
     await this.prisma.$transaction([
       this.prisma.userProfile.upsert({
         where: { userId: user.id },
-        create: { userId: user.id, placementScore: percent, onboardingDone: true },
+        create: {
+          userId: user.id,
+          placementScore: percent,
+          onboardingDone: true,
+        },
         update: { placementScore: percent },
       }),
       this.prisma.user.update({
@@ -103,11 +119,64 @@ export class ExamsController {
         data: { xp: { increment: 10 } },
       }),
       this.prisma.xPTransaction.create({
-        data: { userId: user.id, amount: 10, reason: 'PLACEMENT', sourceId: exam.id },
+        data: {
+          userId: user.id,
+          amount: 10,
+          reason: 'PLACEMENT',
+          sourceId: exam.id,
+        },
       }),
     ]);
 
-    return { score: percent, level, correct, total: exam.questions.length };
+    return {
+      score: percent,
+      estimatedLevel: estimated,
+      recommendedLevel: recommended,
+      correct,
+      total: exam.questions.length,
+    };
+  }
+
+  /** Guest placement: grade the test without an account; returns the estimate only. */
+  @Public()
+  @Post('placement/guest')
+  async submitPlacementGuest(
+    @Body() body: { answers: { questionId: string; answer: any }[] },
+  ) {
+    const exam = await this.prisma.exam.findUnique({
+      where: { slug: 'placement' },
+      include: { questions: { include: { answers: true } } },
+    });
+    if (!exam) throw new BadRequestException('Placement test not available');
+    const answerMap = new Map(
+      body.answers.map((a) => [a.questionId, a.answer]),
+    );
+    let correct = 0;
+    for (const q of exam.questions) {
+      const submitted = answerMap.get(q.id);
+      const isCorrect =
+        q.answers.length > 0
+          ? q.answers.some(
+              (ca) =>
+                ca.id === submitted ||
+                String(ca.text).toLowerCase() ===
+                  String(submitted ?? '').toLowerCase(),
+            )
+          : gradeExercise({ type: q.type, payload: q.payload }, submitted)
+              .correct;
+      if (isCorrect) correct++;
+    }
+    const percent = exam.questions.length
+      ? Math.round((correct / exam.questions.length) * 100)
+      : 0;
+    const { estimated, recommended } = estimateLevel(percent);
+    return {
+      score: percent,
+      estimatedLevel: estimated,
+      recommendedLevel: recommended,
+      correct,
+      total: exam.questions.length,
+    };
   }
 
   @Public()
@@ -122,7 +191,8 @@ export class ExamsController {
         },
       },
     });
-    if (!exam || exam.status !== 'PUBLISHED') throw new BadRequestException('Exam not found');
+    if (!exam || exam.status !== 'PUBLISHED')
+      throw new BadRequestException('Exam not found');
     return {
       id: exam.id,
       slug: exam.slug,
@@ -134,7 +204,11 @@ export class ExamsController {
         prompt: pickJson(q.prompt, lang),
         payload: stripSecrets(q.payload),
         points: q.points,
-        answers: q.answers.map((a) => ({ id: a.id, text: a.text, order: a.order })), // no isCorrect
+        answers: q.answers.map((a) => ({
+          id: a.id,
+          text: a.text,
+          order: a.order,
+        })), // no isCorrect
       })),
     };
   }
@@ -149,9 +223,12 @@ export class ExamsController {
       where: { id: examId },
       include: { questions: { include: { answers: true } } },
     });
-    if (!exam || exam.status !== 'PUBLISHED') throw new BadRequestException('Exam not found');
+    if (!exam || exam.status !== 'PUBLISHED')
+      throw new BadRequestException('Exam not found');
 
-    const answerMap = new Map(body.answers.map((a) => [a.questionId, a.answer]));
+    const answerMap = new Map(
+      body.answers.map((a) => [a.questionId, a.answer]),
+    );
     let earned = 0;
     let totalPoints = 0;
     const details: any[] = [];
@@ -164,16 +241,23 @@ export class ExamsController {
         // MCQ-style: submitted is answer id or text
         const correctAnswers = q.answers.filter((a) => a.isCorrect);
         correct = correctAnswers.some(
-          (ca) => ca.id === submitted || String(ca.text).toLowerCase() === String(submitted ?? '').toLowerCase(),
+          (ca) =>
+            ca.id === submitted ||
+            String(ca.text).toLowerCase() ===
+              String(submitted ?? '').toLowerCase(),
         );
       } else {
-        correct = gradeExercise({ type: q.type, payload: q.payload }, submitted).correct;
+        correct = gradeExercise(
+          { type: q.type, payload: q.payload },
+          submitted,
+        ).correct;
       }
       if (correct) earned += q.points;
       details.push({ questionId: q.id, answer: submitted, correct });
     }
 
-    const percent = totalPoints === 0 ? 0 : Math.round((earned / totalPoints) * 100);
+    const percent =
+      totalPoints === 0 ? 0 : Math.round((earned / totalPoints) * 100);
     const passed = percent >= 60;
 
     const existing = await this.prisma.examResult.findUnique({
@@ -182,7 +266,13 @@ export class ExamsController {
     const result = existing
       ? await this.prisma.examResult.update({
           where: { id: existing.id },
-          data: { score: earned, total: totalPoints, percent, passed, answers: details },
+          data: {
+            score: earned,
+            total: totalPoints,
+            percent,
+            passed,
+            answers: details,
+          },
         })
       : await this.prisma.examResult.create({
           data: {
@@ -208,10 +298,20 @@ export class ExamsController {
           data: { xp: { increment: xp }, coins: { increment: coins } },
         }),
         this.prisma.xPTransaction.create({
-          data: { userId: user.id, amount: xp, reason: 'EXAM', sourceId: examId },
+          data: {
+            userId: user.id,
+            amount: xp,
+            reason: 'EXAM',
+            sourceId: examId,
+          },
         }),
         this.prisma.coinTransaction.create({
-          data: { userId: user.id, amount: coins, reason: 'EXAM', sourceId: examId },
+          data: {
+            userId: user.id,
+            amount: coins,
+            reason: 'EXAM',
+            sourceId: examId,
+          },
         }),
       ]);
       if (firstPass) {
@@ -257,7 +357,10 @@ export class ExamsController {
   async verify(@Param('code') code: string) {
     const cert = await this.prisma.certificate.findUnique({
       where: { code },
-      include: { user: { select: { name: true } }, examResult: { include: { exam: true } } },
+      include: {
+        user: { select: { name: true } },
+        examResult: { include: { exam: true } },
+      },
     });
     if (!cert) return { valid: false };
     return {
@@ -267,12 +370,34 @@ export class ExamsController {
       issuedAt: cert.issuedAt,
       studentName: cert.user.name,
       score: cert.examResult?.percent ?? null,
-      examTitle: cert.examResult?.exam ? pickJson(cert.examResult.exam.title, 'en') : null,
+      examTitle: cert.examResult?.exam
+        ? pickJson(cert.examResult.exam.title, 'en')
+        : null,
     };
   }
 }
 
-const SECRET_KEYS = new Set(['solution', 'solutions', 'acceptedAnswers', 'correct', 'isCorrect', 'answer']);
+/** Map a placement score to an estimated CEFR level + a recommended starting
+ *  point clamped to levels that actually have published content (A0/A1). */
+function estimateLevel(percent: number): {
+  estimated: string;
+  recommended: string;
+} {
+  const estimated =
+    percent >= 80 ? 'B1' : percent >= 60 ? 'A2' : percent >= 40 ? 'A1' : 'A0';
+  const recommended =
+    estimated === 'B1' || estimated === 'A2' ? 'A1' : estimated;
+  return { estimated, recommended };
+}
+
+const SECRET_KEYS = new Set([
+  'solution',
+  'solutions',
+  'acceptedAnswers',
+  'correct',
+  'isCorrect',
+  'answer',
+]);
 function stripSecrets(value: any): any {
   if (Array.isArray(value)) return value.map(stripSecrets);
   if (value && typeof value === 'object') {

@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
-import { Volume2, Check, ArrowRight, PartyPopper, X } from 'lucide-react';
+import { useAuth } from '../store/auth';
+import { isGuest, getGuest, recordGuestLesson, recordGuestMistake, recordGuestMastery } from '../lib/guest';
+import { AiTeacher } from '../components/AiTeacher';
+import { Volume2, Check, ArrowRight, PartyPopper, X, UserPlus } from 'lucide-react';
 
 function speak(text: string) {
   if (!('speechSynthesis' in window)) return;
@@ -40,11 +43,15 @@ export function LessonPlayer() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { token, user } = useAuth();
+  const guest = isGuest() && !token;
   const lang = i18n.language;
+  const duration = guest ? getGuest().durationMinutes : undefined;
 
   const { data: lesson, isLoading } = useQuery({
-    queryKey: ['lesson', id, lang],
-    queryFn: async () => (await api.get(`/content/lessons/${id}`, { params: { lang } })).data,
+    queryKey: ['lesson', id, lang, duration],
+    queryFn: async () =>
+      (await api.get(`/content/lessons/${id}`, { params: { lang, duration } })).data,
   });
 
   const [idx, setIdx] = useState(0);
@@ -58,15 +65,51 @@ export function LessonPlayer() {
 
   const checkMutation = useMutation({
     mutationFn: async (exId: string) =>
-      (await api.post('/progress/check', { exerciseId: exId, answer: answers[exId] })).data as CheckResult,
+      (await api.post(guest ? '/progress/guest-check' : '/progress/check', {
+        exerciseId: exId,
+        answer: answers[exId],
+      })).data as CheckResult,
     onSuccess: (data, exId) => setChecks((c) => ({ ...c, [exId]: data })),
   });
 
   const submit = useMutation({
-    mutationFn: async () =>
-      (await api.post(`/progress/lessons/${id}/attempt`, {
+    mutationFn: async () => {
+      const payload = {
         answers: exercises.map((e: any) => ({ exerciseId: e.id, answer: answers[e.id] })),
-      })).data,
+      };
+      if (guest) {
+        // grade server-side without an account, then keep results locally
+        const data = (await api.post('/progress/guest-attempt', { lessonId: id, ...payload })).data;
+        // derive per-exercise correctness client-side from returned results
+        const byId = new Map<string, any>((data.results ?? []).map((r: any) => [r.exerciseId, r]));
+        const wrong = exercises.filter((e: any) => byId.get(e.id) && !byId.get(e.id).correct);
+        for (const e of wrong) {
+          recordGuestMistake({
+            question: typeof e.prompt === 'object' ? JSON.stringify(e.prompt) : String(e.prompt ?? ''),
+            userAnswer: answers[e.id] != null ? String(answers[e.id]) : undefined,
+            correctAnswer: byId.get(e.id)?.correctAnswer != null ? String(byId.get(e.id).correctAnswer) : undefined,
+            explanation: e.payload?.explanation,
+            relatedLessonId: id,
+          });
+        }
+        const xp = Math.round((lesson?.xpReward ?? 20) * (data.score / 100));
+        const coins = Math.round((lesson?.coinReward ?? 5) * (data.score / 100)) + Math.floor(data.correctCount / 2);
+        recordGuestLesson(id!, data.score, xp, coins);
+        // guest mastery evidence: grammar topic + skills get per-exercise counts,
+        // vocab categories get one lesson-level unit (same rules as the server)
+        const byIdAll = new Map<string, any>((data.results ?? []).map((r: any) => [r.exerciseId, r]));
+        if (lesson?.grammar?.slug) {
+          let c = 0, n = 0;
+          for (const e of exercises) { const r = byIdAll.get(e.id); if (r) { n++; if (r.correct) c++; } }
+          if (n) recordGuestMastery(`grammar:${lesson.grammar.slug}`, 'GRAMMAR', c / n >= 0.6);
+        }
+        for (const cat of new Set((lesson?.vocabulary ?? []).map((v: any) => v.category))) {
+          recordGuestMastery(`vocab:${String(cat).toLowerCase()}`, 'VOCAB', data.score >= 60);
+        }
+        return { ...data, xpEarned: xp, coinsEarned: coins, guest: true };
+      }
+      return (await api.post(`/progress/lessons/${id}/attempt`, payload)).data;
+    },
     onSuccess: (data) => { setFinished(data); qc.invalidateQueries(); },
   });
 
@@ -87,9 +130,19 @@ export function LessonPlayer() {
         <p className={`font-semibold ${finished.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
           {finished.passed ? t('lesson.passed') : t('lesson.failed')}
         </p>
+        {finished.guest && (
+          <div className="card-sm bg-primary-50 dark:bg-primary-900/30 mt-4 p-4">
+            <p className="text-sm font-semibold text-primary-800 dark:text-primary-200 mb-2">
+              {t('guest.saveProgress')}
+            </p>
+            <Link to="/register" className="btn-primary inline-flex items-center gap-2">
+              <UserPlus size={16} /> {t('guest.createAccount')}
+            </Link>
+          </div>
+        )}
         <div className="flex gap-3 justify-center mt-6">
-          <button className="btn-secondary" onClick={() => navigate('/world')}>{t('common.back')}</button>
-          <button className="btn-primary" onClick={() => navigate('/dashboard')}>{t('common.continue')}</button>
+          <button className="btn-secondary" onClick={() => navigate(guest ? '/level-select' : '/world')}>{t('common.back')}</button>
+          <button className="btn-primary" onClick={() => navigate(guest ? '/level-select' : '/dashboard')}>{t('common.continue')}</button>
         </div>
       </div>
     );
@@ -179,6 +232,15 @@ export function LessonPlayer() {
             ))}
           </div>
         </div>
+      )}
+
+      {!guest && (
+        <AiTeacher
+          lessonId={id}
+          exerciseId={current?.id}
+          level={user?.level}
+          currentAnswer={current ? String(answers[current.id] ?? '') : undefined}
+        />
       )}
     </div>
   );

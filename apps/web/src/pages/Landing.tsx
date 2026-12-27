@@ -53,7 +53,7 @@ export function Landing() {
             {t('landing.heroSubtitle')}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link to={token ? '/dashboard' : '/register'} className="btn-primary text-lg !px-8 !py-3">
+            <Link to={token ? '/dashboard' : '/level-select'} className="btn-primary text-lg !px-8 !py-3">
               <Play size={20} /> {t('landing.ctaStart')}
             </Link>
             <Link to="/world" className="btn-secondary text-lg !px-8 !py-3">
@@ -166,7 +166,7 @@ export function Landing() {
         <div className="card p-10 bg-primary-600 !border-primary-600 text-white">
           <h2 className="text-3xl font-bold mb-3">{t('landing.heroTitle')}</h2>
           <p className="mb-6 opacity-90">{t('landing.slogan')}</p>
-          <Link to={token ? '/dashboard' : '/register'} className="inline-flex items-center gap-2 rounded-xl bg-white text-primary-700 font-bold px-8 py-3 hover:bg-primary-50 transition">
+          <Link to={token ? '/dashboard' : '/level-select'} className="inline-flex items-center gap-2 rounded-xl bg-white text-primary-700 font-bold px-8 py-3 hover:bg-primary-50 transition">
             {t('landing.ctaStart')}
           </Link>
         </div>

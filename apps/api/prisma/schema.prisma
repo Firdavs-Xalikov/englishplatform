@@ -127,6 +127,8 @@ model User {
   certificates      Certificate[]
   dailyCompletions  DailyChallengeCompletion[]
   competitionEntries CompetitionEntry[]
+  topicMastery      TopicMastery[]
+  topicReviews      TopicReview[]
 
   @@index([level])
 }
@@ -142,6 +144,9 @@ model UserProfile {
   activities      ActivityPref[]
   onboardingDone  Boolean      @default(false)
   placementScore  Int?
+  interests       String[]     @default([]) // technology, sports, ...
+  lessonDurationMinutes Int    @default(10) // 5 | 10 | 15 | 20 | 30
+  guestSyncedAt   DateTime?    // set once guest progress is merged into the account
 }
 
 model UserSettings {
@@ -242,6 +247,7 @@ model GrammarTopic {
   order       Int      @default(0)
   level       String   @default("A1")
   status      ContentStatus @default(DRAFT)
+  prerequisiteSlugs String[] @default([]) // grammar topic slugs that should be known first
   // formula/table content is stored per-language in translations
   translations GrammarTopicTranslation[]
   lessons     Lesson[]
@@ -408,6 +414,46 @@ model VocabularyReview {
   lastReviewedAt DateTime?
 
   @@unique([userId, vocabularyId])
+  @@index([userId, dueAt])
+}
+
+// ---------- Knowledge mastery & adaptive learning ----------
+
+// Mastery is measured per topic key, e.g. "grammar:verb-to-be",
+// "vocab:family", "skill:listening". Score 0-100 (USHD internal indicator).
+model TopicMastery {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicKey       String // grammar:<slug> | vocab:<category> | skill:<name>
+  topicType      String // GRAMMAR | VOCAB | SKILL
+  score          Int       @default(0) // 0-100
+  correct        Int       @default(0)
+  incorrect      Int       @default(0)
+  attempts       Int       @default(0)
+  lastActivityAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([userId, topicKey])
+  @@index([userId, score])
+}
+
+// Spaced-repetition schedule for grammar topics and skills (vocabulary uses
+// VocabularyReview). Intervals follow the same configurable ladder.
+model TopicReview {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicKey        String
+  ease            Float     @default(2.5)
+  intervalDays    Int       @default(0)
+  reps            Int       @default(0)
+  lapses          Int       @default(0)
+  dueAt           DateTime  @default(now())
+  lastReviewedAt  DateTime?
+
+  @@unique([userId, topicKey])
   @@index([userId, dueAt])
 }
 

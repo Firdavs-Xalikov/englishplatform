@@ -14,6 +14,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUser } from '../common/decorators';
 import type { AuthUser } from '../common/types';
 import { pick } from '../content/i18n.util';
+import { Public } from '../common/decorators';
+import { AdaptiveService, isValidLevel } from '../adaptive/adaptive.service';
+import { masteryScore } from '../adaptive/mastery';
 
 class AnswerDto {
   @IsString() exerciseId!: string;
@@ -37,7 +40,10 @@ class ReviewDto {
 @ApiTags('progress')
 @Controller('progress')
 export class ProgressController {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private adaptive: AdaptiveService,
+  ) {}
 
   /** Submit a lesson attempt. Server grades every exercise, awards XP/coins once. */
   @Post('lessons/:id/attempt')
@@ -48,7 +54,11 @@ export class ProgressController {
   ) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
-      include: { exercises: true },
+      include: {
+        exercises: true,
+        grammarTopic: { select: { slug: true } },
+        vocabItems: { include: { vocabulary: { select: { category: true } } } },
+      },
     });
     if (!lesson || lesson.status !== 'PUBLISHED') {
       throw new BadRequestException('Lesson not found');
@@ -61,14 +71,22 @@ export class ProgressController {
     });
 
     const byId = new Map(lesson.exercises.map((e) => [e.id, e]));
-    const results: { exerciseId: string; correct: boolean; correctAnswer?: any }[] = [];
+    const results: {
+      exerciseId: string;
+      correct: boolean;
+      correctAnswer?: any;
+    }[] = [];
     const mistakes: any[] = [];
     let correctCount = 0;
 
     for (const ex of lesson.exercises) {
       const sub = dto.answers.find((a) => a.exerciseId === ex.id);
       const graded = gradeExercise(ex, sub?.answer);
-      results.push({ exerciseId: ex.id, correct: graded.correct, correctAnswer: graded.correctAnswer });
+      results.push({
+        exerciseId: ex.id,
+        correct: graded.correct,
+        correctAnswer: graded.correctAnswer,
+      });
       if (graded.correct) correctCount++;
       else {
         mistakes.push({
@@ -76,7 +94,8 @@ export class ProgressController {
           sourceId: ex.id,
           question: JSON.stringify(ex.prompt),
           userAnswer: sub?.answer != null ? String(sub.answer) : null,
-          correctAnswer: graded.correctAnswer != null ? String(graded.correctAnswer) : null,
+          correctAnswer:
+            graded.correctAnswer != null ? String(graded.correctAnswer) : null,
           explanation: (ex.payload as any)?.explanation ?? null,
           relatedLessonId: lessonId,
         });
@@ -92,7 +111,8 @@ export class ProgressController {
       const ex = lesson.exercises[i];
       return sum + (r.correct ? ex.xpReward : 0);
     }, 0);
-    const firstCompletion = !alreadyCompleted || alreadyCompleted.status !== 'COMPLETED';
+    const firstCompletion =
+      !alreadyCompleted || alreadyCompleted.status !== 'COMPLETED';
     const lessonXp = firstCompletion && passed ? lesson.xpReward : 0;
     const lessonCoins = firstCompletion && passed ? lesson.coinReward : 0;
     const totalXp = exerciseXp + lessonXp;
@@ -134,14 +154,24 @@ export class ProgressController {
       ...(totalXp > 0
         ? [
             this.prisma.xPTransaction.create({
-              data: { userId: user.id, amount: totalXp, reason: 'LESSON', sourceId: lessonId },
+              data: {
+                userId: user.id,
+                amount: totalXp,
+                reason: 'LESSON',
+                sourceId: lessonId,
+              },
             }),
           ]
         : []),
       ...(totalCoins > 0
         ? [
             this.prisma.coinTransaction.create({
-              data: { userId: user.id, amount: totalCoins, reason: 'LESSON', sourceId: lessonId },
+              data: {
+                userId: user.id,
+                amount: totalCoins,
+                reason: 'LESSON',
+                sourceId: lessonId,
+              },
             }),
           ]
         : []),
@@ -151,6 +181,19 @@ export class ProgressController {
         }),
       ),
     ]);
+
+    // update knowledge mastery (grammar topic, skills, vocab categories)
+    await this.adaptive.recordLesson(
+      user.id,
+      {
+        grammarSlug: lesson.grammarTopic?.slug ?? null,
+        vocabCategories: [
+          ...new Set(lesson.vocabItems.map((v) => v.vocabulary.category)),
+        ],
+      },
+      results,
+      lesson.exercises.map((e) => e.type),
+    );
 
     // streak + achievements (best-effort, non-blocking)
     await this.touchStreak(user.id);
@@ -179,18 +222,33 @@ export class ProgressController {
     const ratio = score / total;
     const xpEarned = Math.round(5 + ratio * 15);
     const coinsEarned = Math.round(ratio * 5);
-    const type = String(body.type ?? 'practice').toUpperCase().slice(0, 30);
+    const type = String(body.type ?? 'practice')
+      .toUpperCase()
+      .slice(0, 30);
 
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: user.id },
-        data: { xp: { increment: xpEarned }, coins: { increment: coinsEarned } },
+        data: {
+          xp: { increment: xpEarned },
+          coins: { increment: coinsEarned },
+        },
       }),
       this.prisma.xPTransaction.create({
-        data: { userId: user.id, amount: xpEarned, reason: 'PRACTICE', sourceId: type },
+        data: {
+          userId: user.id,
+          amount: xpEarned,
+          reason: 'PRACTICE',
+          sourceId: type,
+        },
       }),
       this.prisma.coinTransaction.create({
-        data: { userId: user.id, amount: coinsEarned, reason: 'PRACTICE', sourceId: type },
+        data: {
+          userId: user.id,
+          amount: coinsEarned,
+          reason: 'PRACTICE',
+          sourceId: type,
+        },
       }),
     ]);
     await this.touchStreak(user.id);
@@ -200,8 +258,83 @@ export class ProgressController {
 
   /** Instant single-exercise check (does not record attempt). */
   @Post('check')
-  async checkExercise(@Body() body: { exerciseId: string; answer: any }) {
-    const ex = await this.prisma.exercise.findUnique({ where: { id: body.exerciseId } });
+  async checkExercise(
+    @CurrentUser() user: AuthUser,
+    @Body() body: { exerciseId: string; answer: any },
+  ) {
+    const ex = await this.prisma.exercise.findUnique({
+      where: { id: body.exerciseId },
+      include: {
+        lesson: { include: { grammarTopic: { select: { slug: true } } } },
+      },
+    });
+    if (!ex) throw new BadRequestException('Exercise not found');
+    const graded = gradeExercise(ex, body.answer);
+    const p: any = ex.payload ?? {};
+    // single-answer evidence still feeds mastery (weaker weight via attempts count)
+    await this.adaptive.recordExercise(
+      user.id,
+      { grammarSlug: ex.lesson?.grammarTopic?.slug ?? null },
+      ex.type,
+      graded.correct,
+    );
+    return {
+      correct: graded.correct,
+      correctAnswer: graded.correctAnswer ?? p.solution ?? null,
+      explanation: p.explanation ?? null,
+    };
+  }
+
+  // ---------- Guest learning (no account required) ----------
+
+  /**
+   * Grade a guest lesson attempt without persisting anything.
+   * Guests keep progress in localStorage; it is transferred on registration
+   * via /progress/sync-guest.
+   */
+  @Public()
+  @Post('guest-attempt')
+  async guestAttempt(
+    @Body()
+    body: {
+      lessonId: string;
+      answers: { exerciseId: string; answer: any }[];
+    },
+  ) {
+    const lesson = await this.prisma.lesson.findUnique({
+      where: { id: body.lessonId },
+      include: { exercises: true },
+    });
+    if (!lesson || lesson.status !== 'PUBLISHED') {
+      throw new BadRequestException('Lesson not found');
+    }
+    const results = lesson.exercises.map((ex) => {
+      const sub = body.answers?.find((a) => a.exerciseId === ex.id);
+      return { exerciseId: ex.id, ...gradeExercise(ex, sub?.answer) };
+    });
+    const correctCount = results.filter((r) => r.correct).length;
+    const total = results.length;
+    const score = total === 0 ? 0 : Math.round((correctCount / total) * 100);
+    return {
+      score,
+      passed: score >= 60,
+      correctCount,
+      total,
+      results: results.map((r) => ({
+        exerciseId: r.exerciseId,
+        correct: r.correct,
+        correctAnswer: r.correctAnswer ?? null,
+      })),
+    };
+  }
+
+  /** Instant check for guests — same grading, no persistence, no auth. */
+  @Public()
+  @Post('guest-check')
+  async guestCheck(@Body() body: { exerciseId: string; answer: any }) {
+    const ex = await this.prisma.exercise.findUnique({
+      where: { id: body.exerciseId },
+    });
     if (!ex) throw new BadRequestException('Exercise not found');
     const graded = gradeExercise(ex, body.answer);
     const p: any = ex.payload ?? {};
@@ -210,6 +343,192 @@ export class ProgressController {
       correctAnswer: graded.correctAnswer ?? p.solution ?? null,
       explanation: p.explanation ?? null,
     };
+  }
+
+  /**
+   * Merge guest progress (localStorage snapshot) into a new account.
+   * Idempotent via profile.guestSyncedAt — calling twice does not duplicate
+   * XP, coins, lessons, or mistakes.
+   */
+  @Post('sync-guest')
+  async syncGuest(@CurrentUser() user: AuthUser, @Body() body: any) {
+    const profile = await this.prisma.userProfile.findUnique({
+      where: { userId: user.id },
+    });
+    if (profile?.guestSyncedAt)
+      return { synced: false, reason: 'already_synced' };
+
+    const lessons: { lessonId: string; score: number }[] = Array.isArray(
+      body.lessons,
+    )
+      ? body.lessons.slice(0, 500)
+      : [];
+    const mistakes: any[] = Array.isArray(body.mistakes)
+      ? body.mistakes.slice(0, 500)
+      : [];
+    const mastery: any[] = Array.isArray(body.mastery)
+      ? body.mastery.slice(0, 500)
+      : [];
+    const dictionaryIds: string[] = Array.isArray(body.dictionary)
+      ? body.dictionary.slice(0, 2000)
+      : [];
+    const xp = Math.max(0, Math.min(1_000_000, Number(body.xp) || 0));
+    const coins = Math.max(0, Math.min(1_000_000, Number(body.coins) || 0));
+
+    const ops: any[] = [];
+    // completed lessons -> UserProgress (no XP re-award; XP comes as one lump sum)
+    for (const l of lessons) {
+      ops.push(
+        this.prisma.userProgress.upsert({
+          where: { userId_lessonId: { userId: user.id, lessonId: l.lessonId } },
+          create: {
+            userId: user.id,
+            lessonId: l.lessonId,
+            status: 'COMPLETED',
+            score: Math.max(0, Math.min(100, Number(l.score) || 0)),
+            completedAt: new Date(),
+          },
+          update: {},
+        }),
+      );
+    }
+    for (const m of mistakes) {
+      if (!m.question) continue;
+      ops.push(
+        this.prisma.userMistake.create({
+          data: {
+            userId: user.id,
+            source: 'LESSON',
+            sourceId: m.sourceId ?? null,
+            question: String(m.question).slice(0, 2000),
+            userAnswer:
+              m.userAnswer != null ? String(m.userAnswer).slice(0, 2000) : null,
+            correctAnswer:
+              m.correctAnswer != null
+                ? String(m.correctAnswer).slice(0, 2000)
+                : null,
+            explanation: m.explanation ?? null,
+            relatedLessonId: m.relatedLessonId ?? null,
+          },
+        }),
+      );
+    }
+    // mastery: take element-wise max so re-sync can't inflate evidence counts
+    for (const m of mastery) {
+      if (!m.topicKey || !m.topicType) continue;
+      const existing = await this.prisma.topicMastery.findUnique({
+        where: {
+          userId_topicKey: { userId: user.id, topicKey: String(m.topicKey) },
+        },
+      });
+      if (existing) {
+        const correct = Math.max(existing.correct, Number(m.correct) || 0);
+        const incorrect = Math.max(
+          existing.incorrect,
+          Number(m.incorrect) || 0,
+        );
+        const attempts = Math.max(existing.attempts, Number(m.attempts) || 0);
+        ops.push(
+          this.prisma.topicMastery.update({
+            where: { id: existing.id },
+            data: {
+              correct,
+              incorrect,
+              attempts,
+              score: masteryScore(correct, incorrect, attempts),
+            },
+          }),
+        );
+      } else {
+        const correct = Math.max(0, Number(m.correct) || 0);
+        const incorrect = Math.max(0, Number(m.incorrect) || 0);
+        const attempts = Math.max(1, Number(m.attempts) || 1);
+        ops.push(
+          this.prisma.topicMastery.create({
+            data: {
+              userId: user.id,
+              topicKey: String(m.topicKey),
+              topicType: String(m.topicType),
+              correct,
+              incorrect,
+              attempts,
+              score: masteryScore(correct, incorrect, attempts),
+              lastActivityAt: new Date(),
+            },
+          }),
+        );
+      }
+    }
+    for (const vid of dictionaryIds) {
+      ops.push(
+        this.prisma.userDictionary.upsert({
+          where: {
+            userId_vocabularyId: { userId: user.id, vocabularyId: vid },
+          },
+          create: { userId: user.id, vocabularyId: vid },
+          update: {},
+        }),
+        this.prisma.vocabularyReview.upsert({
+          where: {
+            userId_vocabularyId: { userId: user.id, vocabularyId: vid },
+          },
+          create: { userId: user.id, vocabularyId: vid },
+          update: {},
+        }),
+      );
+    }
+    if (xp > 0 || coins > 0) {
+      ops.push(
+        this.prisma.user.update({
+          where: { id: user.id },
+          data: { xp: { increment: xp }, coins: { increment: coins } },
+        }),
+        ...(xp > 0
+          ? [
+              this.prisma.xPTransaction.create({
+                data: {
+                  userId: user.id,
+                  amount: xp,
+                  reason: 'GUEST_SYNC',
+                  sourceId: 'guest',
+                },
+              }),
+            ]
+          : []),
+        ...(coins > 0
+          ? [
+              this.prisma.coinTransaction.create({
+                data: {
+                  userId: user.id,
+                  amount: coins,
+                  reason: 'GUEST_SYNC',
+                  sourceId: 'guest',
+                },
+              }),
+            ]
+          : []),
+      );
+    }
+    // selected level
+    if (body.level && isValidLevel(String(body.level))) {
+      ops.push(
+        this.prisma.user.update({
+          where: { id: user.id },
+          data: { level: String(body.level) },
+        }),
+      );
+    }
+    // mark synced
+    ops.push(
+      this.prisma.userProfile.upsert({
+        where: { userId: user.id },
+        create: { userId: user.id, guestSyncedAt: new Date() },
+        update: { guestSyncedAt: new Date() },
+      }),
+    );
+
+    await this.prisma.$transaction(ops);
+    return { synced: true, lessons: lessons.length, mistakes: mistakes.length };
   }
 
   @Get('me')
@@ -284,7 +603,12 @@ export class ProgressController {
     const quality = dto.quality.toUpperCase();
     const grade = { AGAIN: 1, HARD: 2, GOOD: 3, EASY: 4 }[quality] ?? 3;
     const existing = await this.prisma.vocabularyReview.findUnique({
-      where: { userId_vocabularyId: { userId: user.id, vocabularyId: dto.vocabularyId } },
+      where: {
+        userId_vocabularyId: {
+          userId: user.id,
+          vocabularyId: dto.vocabularyId,
+        },
+      },
     });
     const ease = existing?.ease ?? 2.5;
     const interval = existing?.intervalDays ?? 0;
@@ -310,7 +634,12 @@ export class ProgressController {
     const dueAt = new Date(Date.now() + minutes * 60 * 1000);
 
     const review = await this.prisma.vocabularyReview.upsert({
-      where: { userId_vocabularyId: { userId: user.id, vocabularyId: dto.vocabularyId } },
+      where: {
+        userId_vocabularyId: {
+          userId: user.id,
+          vocabularyId: dto.vocabularyId,
+        },
+      },
       create: {
         userId: user.id,
         vocabularyId: dto.vocabularyId,
@@ -337,7 +666,12 @@ export class ProgressController {
       data: { xp: { increment: 2 } },
     });
     await this.prisma.xPTransaction.create({
-      data: { userId: user.id, amount: 2, reason: 'VOCAB_REVIEW', sourceId: dto.vocabularyId },
+      data: {
+        userId: user.id,
+        amount: 2,
+        reason: 'VOCAB_REVIEW',
+        sourceId: dto.vocabularyId,
+      },
     });
 
     return review;
@@ -376,13 +710,27 @@ export class ProgressController {
     @Body() body: { vocabularyId: string; notes?: string },
   ) {
     const entry = await this.prisma.userDictionary.upsert({
-      where: { userId_vocabularyId: { userId: user.id, vocabularyId: body.vocabularyId } },
-      create: { userId: user.id, vocabularyId: body.vocabularyId, notes: body.notes },
+      where: {
+        userId_vocabularyId: {
+          userId: user.id,
+          vocabularyId: body.vocabularyId,
+        },
+      },
+      create: {
+        userId: user.id,
+        vocabularyId: body.vocabularyId,
+        notes: body.notes,
+      },
       update: { notes: body.notes },
     });
     // add to SRS queue if new
     await this.prisma.vocabularyReview.upsert({
-      where: { userId_vocabularyId: { userId: user.id, vocabularyId: body.vocabularyId } },
+      where: {
+        userId_vocabularyId: {
+          userId: user.id,
+          vocabularyId: body.vocabularyId,
+        },
+      },
       create: { userId: user.id, vocabularyId: body.vocabularyId },
       update: {},
     });
@@ -416,7 +764,8 @@ export class ProgressController {
     if (last && last.getTime() === today.getTime()) return; // already counted today
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
-    const current = last && last.getTime() === yesterday.getTime() ? streak.current + 1 : 1;
+    const current =
+      last && last.getTime() === yesterday.getTime() ? streak.current + 1 : 1;
     await this.prisma.streak.update({
       where: { userId },
       data: {
@@ -430,13 +779,18 @@ export class ProgressController {
   private async checkAchievements(userId: string) {
     const achievements = await this.prisma.achievement.findMany();
     if (achievements.length === 0) return;
-    const [lessonsCompleted, wordsLearned, gamesPlayed, streak] = await Promise.all([
-      this.prisma.userProgress.count({ where: { userId, status: 'COMPLETED' } }),
-      this.prisma.userDictionary.count({ where: { userId } }),
-      this.prisma.gameResult.count({ where: { userId } }),
-      this.prisma.streak.findUnique({ where: { userId } }),
-    ]);
-    const earned = await this.prisma.userAchievement.findMany({ where: { userId } });
+    const [lessonsCompleted, wordsLearned, gamesPlayed, streak] =
+      await Promise.all([
+        this.prisma.userProgress.count({
+          where: { userId, status: 'COMPLETED' },
+        }),
+        this.prisma.userDictionary.count({ where: { userId } }),
+        this.prisma.gameResult.count({ where: { userId } }),
+        this.prisma.streak.findUnique({ where: { userId } }),
+      ]);
+    const earned = await this.prisma.userAchievement.findMany({
+      where: { userId },
+    });
     const earnedKeys = new Set(earned.map((e) => e.achievementId));
 
     for (const a of achievements) {
@@ -444,16 +798,28 @@ export class ProgressController {
       const c = a.condition as any;
       let progress = 0;
       switch (c?.type) {
-        case 'LESSONS_COMPLETED': progress = lessonsCompleted; break;
-        case 'WORDS_LEARNED': progress = wordsLearned; break;
-        case 'GAMES_PLAYED': progress = gamesPlayed; break;
-        case 'STREAK_DAYS': progress = streak?.current ?? 0; break;
+        case 'LESSONS_COMPLETED':
+          progress = lessonsCompleted;
+          break;
+        case 'WORDS_LEARNED':
+          progress = wordsLearned;
+          break;
+        case 'GAMES_PLAYED':
+          progress = gamesPlayed;
+          break;
+        case 'STREAK_DAYS':
+          progress = streak?.current ?? 0;
+          break;
         case 'XP_TOTAL': {
-          const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { xp: true } });
+          const u = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: { xp: true },
+          });
           progress = u?.xp ?? 0;
           break;
         }
-        default: continue;
+        default:
+          continue;
       }
       if (progress >= (c?.value ?? Infinity)) {
         await this.prisma.userAchievement.create({
@@ -468,12 +834,22 @@ export class ProgressController {
         });
         if (a.xpReward > 0) {
           await this.prisma.xPTransaction.create({
-            data: { userId, amount: a.xpReward, reason: 'ACHIEVEMENT', sourceId: a.id },
+            data: {
+              userId,
+              amount: a.xpReward,
+              reason: 'ACHIEVEMENT',
+              sourceId: a.id,
+            },
           });
         }
         if (a.coinReward > 0) {
           await this.prisma.coinTransaction.create({
-            data: { userId, amount: a.coinReward, reason: 'ACHIEVEMENT', sourceId: a.id },
+            data: {
+              userId,
+              amount: a.coinReward,
+              reason: 'ACHIEVEMENT',
+              sourceId: a.id,
+            },
           });
         }
       }
@@ -482,28 +858,50 @@ export class ProgressController {
 }
 
 /** Server-side grading for exercise types. */
-export function gradeExercise(ex: any, answer: any): { correct: boolean; correctAnswer?: any } {
-  const p = ex.payload as any;
+export function gradeExercise(
+  ex: any,
+  answer: any,
+): { correct: boolean; correctAnswer?: any } {
+  const p = ex.payload;
   const sol = p?.solution;
   const solByLang = p?.solutionByLang ? Object.values(p.solutionByLang) : [];
-  const acceptedAll = (v: any) => [sol, ...solByLang].filter((x) => x !== undefined);
+  const acceptedAll = (v: any) =>
+    [sol, ...solByLang].filter((x) => x !== undefined);
   switch (ex.type) {
     case 'MULTIPLE_CHOICE':
     case 'TRANSLATE':
     case 'TRUE_FALSE':
     case 'LISTEN_CHOOSE': {
-      const accepted = acceptedAll(sol).flatMap((s: any) => (Array.isArray(s) ? s : [s]));
-      const norm = (v: any) => String(v ?? '').trim().toLowerCase();
-      return { correct: accepted.some((s: any) => norm(s) === norm(answer)), correctAnswer: sol ?? p?.solutionByLang };
+      const accepted = acceptedAll(sol).flatMap((s: any) =>
+        Array.isArray(s) ? s : [s],
+      );
+      const norm = (v: any) =>
+        String(v ?? '')
+          .trim()
+          .toLowerCase();
+      return {
+        correct: accepted.some((s: any) => norm(s) === norm(answer)),
+        correctAnswer: sol ?? p?.solutionByLang,
+      };
     }
     case 'FILL_BLANK': {
-      const accepted = acceptedAll(sol).flatMap((s: any) => (Array.isArray(s) ? s : [s]));
-      const norm = (v: any) => String(v ?? '').trim().toLowerCase();
-      return { correct: accepted.some((s: any) => norm(s) === norm(answer)), correctAnswer: sol };
+      const accepted = acceptedAll(sol).flatMap((s: any) =>
+        Array.isArray(s) ? s : [s],
+      );
+      const norm = (v: any) =>
+        String(v ?? '')
+          .trim()
+          .toLowerCase();
+      return {
+        correct: accepted.some((s: any) => norm(s) === norm(answer)),
+        correctAnswer: sol,
+      };
     }
     case 'ORDER_WORDS': {
       const norm = (v: any) =>
-        Array.isArray(v) ? v.map((x) => String(x).toLowerCase()).join(' ') : String(v ?? '').toLowerCase();
+        Array.isArray(v)
+          ? v.map((x) => String(x).toLowerCase()).join(' ')
+          : String(v ?? '').toLowerCase();
       const expected = Array.isArray(sol) ? sol.join(' ') : String(sol ?? '');
       return { correct: norm(answer) === norm(expected), correctAnswer: sol };
     }
@@ -511,11 +909,16 @@ export function gradeExercise(ex: any, answer: any): { correct: boolean; correct
       // answer: object {leftId: rightId} or array of pairs; solution: array of [l,r]
       if (!sol) return { correct: false };
       const pairs = Array.isArray(sol) ? sol : Object.entries(sol);
-      const submitted = Array.isArray(answer) ? answer : Object.entries(answer ?? {});
+      const submitted = Array.isArray(answer)
+        ? answer
+        : Object.entries(answer ?? {});
       const ok =
         pairs.length === submitted.length &&
         pairs.every(([l, r]: any[]) =>
-          submitted.some(([sl, sr]: any[]) => String(sl) === String(l) && String(sr) === String(r)),
+          submitted.some(
+            ([sl, sr]: any[]) =>
+              String(sl) === String(l) && String(sr) === String(r),
+          ),
         );
       return { correct: ok, correctAnswer: sol };
     }
@@ -524,8 +927,15 @@ export function gradeExercise(ex: any, answer: any): { correct: boolean; correct
       // lenient check: normalized equality against accepted answers
       const accepted = Array.isArray(sol) ? sol : [sol];
       const norm = (v: any) =>
-        String(v ?? '').trim().toLowerCase().replace(/[.,!?]/g, '').replace(/\s+/g, ' ');
-      return { correct: accepted.some((s: any) => norm(s) === norm(answer)), correctAnswer: sol };
+        String(v ?? '')
+          .trim()
+          .toLowerCase()
+          .replace(/[.,!?]/g, '')
+          .replace(/\s+/g, ' ');
+      return {
+        correct: accepted.some((s: any) => norm(s) === norm(answer)),
+        correctAnswer: sol,
+      };
     }
     default:
       return { correct: false };

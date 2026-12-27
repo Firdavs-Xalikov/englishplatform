@@ -73,7 +73,10 @@ describe('USHD API (e2e smoke)', () => {
     const res = await fetch(`${BASE}/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'nobody@ushd.app', password: 'wrongpass1' }),
+      body: JSON.stringify({
+        email: 'nobody@ushd.app',
+        password: 'wrongpass1',
+      }),
     });
     expect(res.status).toBe(401);
   });

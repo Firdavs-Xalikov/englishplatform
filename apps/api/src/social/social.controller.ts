@@ -23,7 +23,10 @@ export class SocialController {
   constructor(private prisma: PrismaService) {}
 
   @Get('leaderboard')
-  async leaderboard(@CurrentUser() user: AuthUser, @Query('scope') scope = 'global') {
+  async leaderboard(
+    @CurrentUser() user: AuthUser,
+    @Query('scope') scope = 'global',
+  ) {
     const top = await this.prisma.user.findMany({
       where: { isActive: true },
       orderBy: { xp: 'desc' },
@@ -54,11 +57,19 @@ export class SocialController {
     const [sent, received] = await Promise.all([
       this.prisma.friend.findMany({
         where: { requesterId: user.id },
-        include: { addressee: { select: { id: true, name: true, xp: true, level: true } } },
+        include: {
+          addressee: {
+            select: { id: true, name: true, xp: true, level: true },
+          },
+        },
       }),
       this.prisma.friend.findMany({
         where: { addresseeId: user.id },
-        include: { requester: { select: { id: true, name: true, xp: true, level: true } } },
+        include: {
+          requester: {
+            select: { id: true, name: true, xp: true, level: true },
+          },
+        },
       }),
     ]);
     return {
@@ -76,14 +87,20 @@ export class SocialController {
 
   @Post('friends/request')
   async sendRequest(@CurrentUser() user: AuthUser, @Body() dto: FriendDto) {
-    if (dto.userId === user.id) throw new BadRequestException('Cannot friend yourself');
-    const target = await this.prisma.user.findUnique({ where: { id: dto.userId } });
+    if (dto.userId === user.id)
+      throw new BadRequestException('Cannot friend yourself');
+    const target = await this.prisma.user.findUnique({
+      where: { id: dto.userId },
+    });
     if (!target) throw new BadRequestException('User not found');
     // privacy: only allow if target accepts friends (publicProfile or friends scope)
     const targetSettings = await this.prisma.userSettings.findUnique({
       where: { userId: dto.userId },
     });
-    if (targetSettings?.socialPrivacy === 'private' && !targetSettings.publicProfile) {
+    if (
+      targetSettings?.socialPrivacy === 'private' &&
+      !targetSettings.publicProfile
+    ) {
       // still allow request but mark pending; notification only
     }
     const existing = await this.prisma.friend.findFirst({
@@ -94,10 +111,14 @@ export class SocialController {
         ],
       },
     });
-    if (existing?.status === 'ACCEPTED') throw new BadRequestException('Already friends');
+    if (existing?.status === 'ACCEPTED')
+      throw new BadRequestException('Already friends');
     if (existing) {
       // auto-accept if reverse pending request exists
-      if (existing.requesterId === dto.userId && existing.status === 'PENDING') {
+      if (
+        existing.requesterId === dto.userId &&
+        existing.status === 'PENDING'
+      ) {
         return this.prisma.friend.update({
           where: { id: existing.id },
           data: { status: 'ACCEPTED' },
@@ -121,8 +142,12 @@ export class SocialController {
   @Post('friends/:id/accept')
   async accept(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     const f = await this.prisma.friend.findUnique({ where: { id } });
-    if (!f || f.addresseeId !== user.id) throw new BadRequestException('Not found');
-    return this.prisma.friend.update({ where: { id }, data: { status: 'ACCEPTED' } });
+    if (!f || f.addresseeId !== user.id)
+      throw new BadRequestException('Not found');
+    return this.prisma.friend.update({
+      where: { id },
+      data: { status: 'ACCEPTED' },
+    });
   }
 
   @Post('friends/:id/remove')
@@ -144,7 +169,10 @@ export class SocialController {
   }
 
   @Post('notifications/:id/read')
-  async readNotification(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+  async readNotification(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+  ) {
     return this.prisma.notification.updateMany({
       where: { id, userId: user.id },
       data: { readAt: new Date() },
@@ -155,7 +183,11 @@ export class SocialController {
   async searchUsers(@CurrentUser() user: AuthUser, @Query('q') q = '') {
     if (q.length < 2) return [];
     const users = await this.prisma.user.findMany({
-      where: { isActive: true, name: { contains: q, mode: 'insensitive' }, id: { not: user.id } },
+      where: {
+        isActive: true,
+        name: { contains: q, mode: 'insensitive' },
+        id: { not: user.id },
+      },
       take: 10,
       select: { id: true, name: true, level: true, xp: true },
     });

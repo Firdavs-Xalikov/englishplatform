@@ -98,6 +98,8 @@ export function Settings() {
           </label>
         </div>
 
+        <LearningCard me={me} />
+
         <div className="card p-5">
           <div className="font-bold mb-3 flex items-center gap-2"><Shield size={18} className="text-primary-500" /> {t('settings.privacy')}</div>
           <div className="mb-3">
@@ -114,6 +116,80 @@ export function Settings() {
               onChange={(e) => saveSettings.mutate({ publicProfile: String(e.target.checked) })} className="w-4 h-4" />
             <span className="text-sm">{t('settings.publicProfile')}</span>
           </label>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const INTERESTS = [
+  'technology', 'programming', 'business', 'finance', 'football', 'sports',
+  'gaming', 'cars', 'travel', 'science', 'space', 'animals', 'movies',
+  'music', 'history', 'psychology', 'everyday',
+];
+
+function LearningCard({ me }: { me: any }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const profile = me?.profile ?? {};
+  const [level, setLevel] = useState(me?.level ?? 'A0');
+  const [duration, setDuration] = useState(profile.lessonDurationMinutes ?? 10);
+  const [interests, setInterests] = useState<string[]>(profile.interests ?? []);
+
+  const saveLevel = useMutation({
+    mutationFn: async (lv: string) => api.patch('/users/me/level', { level: lv }),
+    onSuccess: () => qc.invalidateQueries(),
+  });
+  const savePrefs = useMutation({
+    mutationFn: async (data: any) => api.patch('/users/me/learning-prefs', data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['me-full'] }),
+  });
+
+  const toggleInterest = (i: string) => {
+    const next = interests.includes(i) ? interests.filter((x) => x !== i) : [...interests, i];
+    setInterests(next);
+    savePrefs.mutate({ interests: next.join(','), lessonDurationMinutes: duration });
+  };
+
+  return (
+    <div className="card p-5">
+      <div className="font-bold mb-3">{t('settings.learning')}</div>
+
+      <div className="mb-4">
+        <label className="label">{t('settings.myLevel')}</label>
+        <div className="flex flex-wrap gap-2">
+          {['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((lv) => (
+            <button key={lv} onClick={() => { setLevel(lv); saveLevel.mutate(lv); }}
+              className={`badge px-3 py-1.5 ${level === lv ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700'}`}>
+              {lv}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-slate-400 mt-1">{t('settings.levelHint')}</p>
+      </div>
+
+      <div className="mb-4">
+        <label className="label">{t('settings.lessonDuration')}</label>
+        <div className="flex flex-wrap gap-2">
+          {[5, 10, 15, 20, 30].map((d) => (
+            <button key={d} onClick={() => { setDuration(d); savePrefs.mutate({ lessonDurationMinutes: d, interests: interests.join(',') }); }}
+              className={`badge px-3 py-1.5 ${duration === d ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700'}`}>
+              {d} {t('settings.minutes')}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="label">{t('settings.interests')}</label>
+        <p className="text-xs text-slate-400 mb-2">{t('settings.interestsHint')}</p>
+        <div className="flex flex-wrap gap-2">
+          {INTERESTS.map((i) => (
+            <button key={i} onClick={() => toggleInterest(i)}
+              className={`badge px-3 py-1.5 ${interests.includes(i) ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700'}`}>
+              {t(`interests.${i}`)}
+            </button>
+          ))}
         </div>
       </div>
     </div>

@@ -9,6 +9,12 @@ class TutorDto {
   @IsString() message!: string;
   @IsOptional() @IsString() conversationId?: string;
   @IsOptional() @IsString() lang?: string;
+  // in-lesson teacher context
+  @IsOptional() @IsString() lessonId?: string;
+  @IsOptional() @IsString() exerciseId?: string;
+  @IsOptional() @IsString() level?: string;
+  @IsOptional() @IsString() currentAnswer?: string;
+  @IsOptional() @IsString() action?: string; // explain | hint | simpler | example | translate | why_wrong | more_practice
 }
 
 class ScenarioDto {
@@ -27,7 +33,19 @@ export class AiController {
 
   @Post('tutor')
   tutor(@CurrentUser() user: AuthUser, @Body() dto: TutorDto) {
-    return this.ai.tutor(user.id, dto.message, dto.conversationId, dto.lang ?? user.uiLanguage);
+    return this.ai.tutor(
+      user.id,
+      dto.message,
+      dto.conversationId,
+      dto.lang ?? user.uiLanguage,
+      {
+        lessonId: dto.lessonId,
+        exerciseId: dto.exerciseId,
+        level: dto.level,
+        currentAnswer: dto.currentAnswer,
+        action: dto.action,
+      },
+    );
   }
 
   @Get('conversations')

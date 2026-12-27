@@ -23,21 +23,33 @@ export function Review() {
     queryKey: ['reviews-due'],
     queryFn: async () => (await api.get('/progress/reviews/due')).data,
   });
+  const { data: topicCards } = useQuery({
+    queryKey: ['topic-reviews-due'],
+    queryFn: async () => (await api.get('/adaptive/reviews/due')).data,
+  });
 
   const grade = useMutation({
     mutationFn: async ({ vocabularyId, quality }: any) => api.post('/progress/reviews', { vocabularyId, quality }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['reviews-due'] }),
   });
+  const gradeTopic = useMutation({
+    mutationFn: async ({ topicKey, quality }: any) => api.post('/adaptive/reviews', { topicKey, quality }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['topic-reviews-due'] }),
+  });
 
   if (isLoading) return <div className="text-center py-20 text-slate-400">{t('common.loading')}</div>;
 
   const list = cards ?? [];
-  if (list.length === 0 || done) {
+  const topics = topicCards ?? [];
+  if ((list.length === 0 && topics.length === 0) || done) {
     return (
       <div className="max-w-lg mx-auto card p-8 text-center animate-pop">
         <Check size={48} className="mx-auto text-emerald-500 mb-4" />
         <h1 className="text-2xl font-extrabold mb-2">{t('review.title')}</h1>
         <p className="text-slate-500 mb-4">{done ? t('review.sessionDone', { score: correct }) : t('review.allCaughtUp')}</p>
+        {done && topics.length > 0 && (
+          <p className="text-sm text-amber-600 mb-3">{t('review.topicsRemaining', { count: topics.length })}</p>
+        )}
         <button className="btn-primary" onClick={() => { setQi(0); setCorrect(0); setDone(false); refetch(); }}>
           <RotateCcw size={16} /> {t('review.restart')}
         </button>
@@ -55,6 +67,29 @@ export function Review() {
 
   return (
     <div className="max-w-xl mx-auto">
+      {topics.length > 0 && (
+        <div className="card p-4 mb-4">
+          <h2 className="font-bold text-sm mb-2">{t('review.topicsDue', { count: topics.length })}</h2>
+          <div className="space-y-2">
+            {topics.slice(0, 5).map((tp: any) => (
+              <div key={tp.topicKey} className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                <div>
+                  <span className="font-medium text-sm">{tp.topicKey.replace(/^(grammar|vocab|skill):/, '')}</span>
+                  <span className="text-xs text-slate-400 ml-2">{tp.mastery}%</span>
+                </div>
+                <div className="flex gap-2">
+                  <button className="text-xs btn-secondary !py-1 !px-2" onClick={() => gradeTopic.mutate({ topicKey: tp.topicKey, quality: 'AGAIN' })}>
+                    {t('review.forgot')}
+                  </button>
+                  <button className="text-xs btn-primary !py-1 !px-2" onClick={() => gradeTopic.mutate({ topicKey: tp.topicKey, quality: 'GOOD' })}>
+                    {t('review.knew')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-extrabold">{t('review.title')}</h1>
         <span className="text-sm text-slate-500">{qi + 1}/{list.length} • ✓ {correct}</span>

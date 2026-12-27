@@ -10,6 +10,10 @@ export function Dashboard() {
     queryKey: ['dashboard'],
     queryFn: async () => (await api.get('/users/me/dashboard')).data,
   });
+  const { data: next } = useQuery({
+    queryKey: ['adaptive-next'],
+    queryFn: async () => (await api.get('/adaptive/next')).data,
+  });
 
   if (isLoading || !data) {
     return <div className="flex justify-center py-20 text-slate-400">{t('common.loading')}</div>;
@@ -18,6 +22,16 @@ export function Dashboard() {
   const { user, stats, nextLesson, dailyChallenges, dailyFact } = data;
   const name = user?.name?.split(' ')[0] ?? '';
   const goal = user?.profile?.dailyGoalMinutes ?? 10;
+  const continueHref =
+    next?.kind === 'LESSON' || next?.kind === 'PRACTICE' || next?.kind === 'REVISION'
+      ? `/lesson/${next.lessonId}`
+      : next?.kind === 'REVIEW'
+        ? '/review'
+        : next?.kind === 'EXAM'
+          ? '/exams'
+          : nextLesson
+            ? `/lesson/${nextLesson.id}`
+            : '/roadmap';
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -30,13 +44,9 @@ export function Dashboard() {
               {user?.level} • {stats?.lessonsCompleted ?? 0} {t('dashboard.nextLesson').toLowerCase()}
             </p>
           </div>
-          {nextLesson ? (
-            <Link to={`/lesson/${nextLesson.id}`} className="inline-flex items-center gap-2 rounded-xl bg-white text-primary-700 font-bold px-6 py-3 hover:bg-primary-50 transition shadow-lg">
-              <Play size={20} /> {t('dashboard.continueLearning')}
-            </Link>
-          ) : (
-            <Link to="/world" className="btn-secondary !bg-white/20 !text-white">{t('nav.world')}</Link>
-          )}
+          <Link to={continueHref} className="inline-flex items-center gap-2 rounded-xl bg-white text-primary-700 font-bold px-6 py-3 hover:bg-primary-50 transition shadow-lg">
+            <Play size={20} /> {t('dashboard.continueJourney')}
+          </Link>
         </div>
       </div>
 
@@ -50,6 +60,12 @@ export function Dashboard() {
 
       {/* Quick practice */}
       <div className="flex flex-wrap gap-2">
+        <Link to="/roadmap" className="badge bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 px-4 py-2 font-semibold hover:bg-indigo-100 transition">
+          {t('nav.roadmap')}
+        </Link>
+        <Link to="/knowledge-map" className="badge bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-300 px-4 py-2 font-semibold hover:bg-teal-100 transition">
+          {t('nav.knowledgeMap')}
+        </Link>
         <Link to="/review" className="badge bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 px-4 py-2 font-semibold hover:bg-rose-100 transition">
           <RotateCcw size={14} className="inline mr-1" /> {t('review.title')}
         </Link>

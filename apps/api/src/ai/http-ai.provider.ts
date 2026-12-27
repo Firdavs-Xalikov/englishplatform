@@ -35,7 +35,9 @@ export class HttpAIProvider implements AIProvider {
     });
     if (!res.ok) {
       const text = await res.text();
-      this.logger.warn(`AI provider error ${res.status}: ${text.slice(0, 200)}`);
+      this.logger.warn(
+        `AI provider error ${res.status}: ${text.slice(0, 200)}`,
+      );
       throw new Error(`AI provider error ${res.status}`);
     }
     const data: any = await res.json();

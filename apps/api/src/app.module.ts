@@ -14,6 +14,7 @@ import { ExamsModule } from './exams/exams.module';
 import { AiModule } from './ai/ai.module';
 import { SocialModule } from './social/social.module';
 import { AdminModule } from './admin/admin.module';
+import { AdaptiveModule } from './adaptive/adaptive.module';
 import { JwtAuthGuard } from './common/jwt-auth.guard';
 import { RolesGuard } from './common/roles.guard';
 
@@ -33,6 +34,7 @@ import { RolesGuard } from './common/roles.guard';
     AiModule,
     SocialModule,
     AdminModule,
+    AdaptiveModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

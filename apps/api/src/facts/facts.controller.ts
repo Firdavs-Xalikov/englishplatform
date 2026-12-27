@@ -35,7 +35,8 @@ export class FactsController {
     const day = Math.floor(Date.now() / 864e5);
     const fact = facts[day % facts.length];
     const read = fact.progress.length > 0;
-    const t = fact.translations.find((x) => x.lang === 'en') ?? fact.translations[0];
+    const t =
+      fact.translations.find((x) => x.lang === 'en') ?? fact.translations[0];
     return {
       id: fact.id,
       slug: fact.slug,

@@ -23,23 +23,41 @@ export class AdminController {
   // ---------- overview ----------
   @Get('stats')
   async stats() {
-    const [users, lessons, vocabulary, exercises, facts, games, achievements, exams] =
-      await Promise.all([
-        this.prisma.user.count(),
-        this.prisma.lesson.count(),
-        this.prisma.vocabulary.count(),
-        this.prisma.exercise.count(),
-        this.prisma.fact.count(),
-        this.prisma.game.count(),
-        this.prisma.achievement.count(),
-        this.prisma.exam.count(),
-      ]);
+    const [
+      users,
+      lessons,
+      vocabulary,
+      exercises,
+      facts,
+      games,
+      achievements,
+      exams,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.lesson.count(),
+      this.prisma.vocabulary.count(),
+      this.prisma.exercise.count(),
+      this.prisma.fact.count(),
+      this.prisma.game.count(),
+      this.prisma.achievement.count(),
+      this.prisma.exam.count(),
+    ]);
     const recentUsers = await this.prisma.user.findMany({
       orderBy: { createdAt: 'desc' },
       take: 10,
       select: { id: true, name: true, email: true, createdAt: true, xp: true },
     });
-    return { users, lessons, vocabulary, exercises, facts, games, achievements, exams, recentUsers };
+    return {
+      users,
+      lessons,
+      vocabulary,
+      exercises,
+      facts,
+      games,
+      achievements,
+      exams,
+      recentUsers,
+    };
   }
 
   // ---------- users ----------
@@ -49,12 +67,27 @@ export class AdminController {
     const skip = (Number(page) - 1) * take;
     return this.prisma.user.findMany({
       where: q
-        ? { OR: [{ name: { contains: q, mode: 'insensitive' } }, { email: { contains: q, mode: 'insensitive' } }] }
+        ? {
+            OR: [
+              { name: { contains: q, mode: 'insensitive' } },
+              { email: { contains: q, mode: 'insensitive' } },
+            ],
+          }
         : {},
       orderBy: { createdAt: 'desc' },
       skip,
       take,
-      select: { id: true, name: true, email: true, role: true, level: true, xp: true, coins: true, createdAt: true, isActive: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        level: true,
+        xp: true,
+        coins: true,
+        createdAt: true,
+        isActive: true,
+      },
     });
   }
 
@@ -81,7 +114,15 @@ export class AdminController {
   @Patch('lessons/:id')
   async updateLesson(@Param('id') id: string, @Body() body: any) {
     const data: any = {};
-    for (const k of ['slug', 'order', 'type', 'status', 'estimatedMinutes', 'xpReward', 'coinReward']) {
+    for (const k of [
+      'slug',
+      'order',
+      'type',
+      'status',
+      'estimatedMinutes',
+      'xpReward',
+      'coinReward',
+    ]) {
       if (body[k] !== undefined) data[k] = body[k];
     }
     return this.prisma.lesson.update({ where: { id }, data });
@@ -170,7 +211,17 @@ export class AdminController {
       }
     }
     const allowed: any = {};
-    for (const k of ['word', 'ipa', 'audioUrl', 'imageUrl', 'category', 'difficulty', 'memoryHint', 'example', 'status']) {
+    for (const k of [
+      'word',
+      'ipa',
+      'audioUrl',
+      'imageUrl',
+      'category',
+      'difficulty',
+      'memoryHint',
+      'example',
+      'status',
+    ]) {
       if (data[k] !== undefined) allowed[k] = data[k];
     }
     return this.prisma.vocabulary.update({ where: { id }, data: allowed });
@@ -217,15 +268,24 @@ export class AdminController {
   createFact(@Body() body: any) {
     return this.prisma.fact.create({
       data: {
-        slug: body.slug ?? body.title?.en?.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60),
+        slug:
+          body.slug ??
+          body.title?.en
+            ?.toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .slice(0, 60),
         category: body.category ?? 'general',
         imageUrl: body.imageUrl,
         source: body.source,
         status: body.status ?? 'DRAFT',
         translations: {
           create: (body.translations ?? []).map((t: any) => ({
-            lang: t.lang, title: t.title, text: t.text,
-            question: t.question, answer: t.answer, vocab: t.vocab,
+            lang: t.lang,
+            title: t.title,
+            text: t.text,
+            question: t.question,
+            answer: t.answer,
+            vocab: t.vocab,
           })),
         },
       },
@@ -254,7 +314,9 @@ export class AdminController {
   // ---------- achievements ----------
   @Get('achievements')
   achievements() {
-    return this.prisma.achievement.findMany({ include: { translations: true } });
+    return this.prisma.achievement.findMany({
+      include: { translations: true },
+    });
   }
 
   @Post('achievements')
@@ -268,7 +330,9 @@ export class AdminController {
         condition: body.condition ?? {},
         translations: {
           create: (body.translations ?? []).map((t: any) => ({
-            lang: t.lang, title: t.title, description: t.description,
+            lang: t.lang,
+            title: t.title,
+            description: t.description,
           })),
         },
       },
@@ -284,7 +348,17 @@ export class AdminController {
   @Patch('games/:id')
   async updateGame(@Param('id') id: string, @Body() body: any) {
     const allowed: any = {};
-    for (const k of ['slug', 'type', 'difficulty', 'xpReward', 'coinReward', 'status', 'title', 'description', 'config']) {
+    for (const k of [
+      'slug',
+      'type',
+      'difficulty',
+      'xpReward',
+      'coinReward',
+      'status',
+      'title',
+      'description',
+      'config',
+    ]) {
       if (body[k] !== undefined) allowed[k] = body[k];
     }
     return this.prisma.game.update({ where: { id }, data: allowed });

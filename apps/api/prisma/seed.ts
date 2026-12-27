@@ -3,6 +3,7 @@ import * as bcrypt from 'bcryptjs';
 import { VOCAB } from './seed/vocab-data';
 import { GRAMMAR } from './seed/grammar-data';
 import { FACTS } from './seed/facts-data';
+import { PREREQUISITES } from '../src/adaptive/prereqs';
 
 const prisma = new PrismaClient();
 
@@ -726,8 +727,14 @@ async function main() {
   for (const g of GRAMMAR) {
     const topic = await prisma.grammarTopic.upsert({
       where: { slug: g.slug },
-      update: {},
-      create: { slug: g.slug, order: g.order, level: g.level, status: 'PUBLISHED' },
+      update: { prerequisiteSlugs: PREREQUISITES[g.slug] ?? [] },
+      create: {
+        slug: g.slug,
+        order: g.order,
+        level: g.level,
+        status: 'PUBLISHED',
+        prerequisiteSlugs: PREREQUISITES[g.slug] ?? [],
+      },
     });
     for (const tr of g.translations) {
       await prisma.grammarTopicTranslation.upsert({
@@ -987,6 +994,9 @@ async function main() {
     { prompt: T({ en: 'We ___ to school every day.', ru: 'Мы ___ в школу каждый день.', uz: 'Biz har kuni maktabga ___.' }), options: ['go', 'goes', 'going'], solution: 'go' },
     { prompt: T({ en: 'There ___ a park near my house.', ru: 'Рядом с домом ___ парк.', uz: 'Uyim yaqinida ___ park bor.' }), options: ['is', 'are', 'am'], solution: 'is' },
     { prompt: T({ en: 'I ___ swim.', ru: 'Я ___ плавать.', uz: 'Men ___ olaman.' }), options: ['can', 'cans', 'is'], solution: 'can' },
+    // progressively harder (A1-A2)
+    { prompt: T({ en: 'Yesterday I ___ to the park.', ru: 'Вчера я ___ в парк.', uz: 'Kecha men parkka ___.' }), options: ['went', 'go', 'goed'], solution: 'went' },
+    { prompt: T({ en: 'She is ___ than her brother.', ru: 'Она ___ своего брата.', uz: 'U akasidan ___.' }), options: ['taller', 'tall', 'more tall'], solution: 'taller' },
   ];
   const pCount = await prisma.question.count({ where: { examId: placementExam.id } });
   if (pCount === 0) {

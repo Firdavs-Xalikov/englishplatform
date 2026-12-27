@@ -20,7 +20,10 @@ export class GamificationController {
   constructor(private prisma: PrismaService) {}
 
   @Get('achievements')
-  async achievements(@CurrentUser() user: AuthUser, @Query('lang') lang = 'en') {
+  async achievements(
+    @CurrentUser() user: AuthUser,
+    @Query('lang') lang = 'en',
+  ) {
     const [all, earned] = await Promise.all([
       this.prisma.achievement.findMany({ include: { translations: true } }),
       this.prisma.userAchievement.findMany({ where: { userId: user.id } }),
@@ -53,20 +56,28 @@ export class GamificationController {
   ) {
     return this.prisma.character.upsert({
       where: { userId: user.id },
-      create: { userId: user.id, name: body.name ?? 'Explorer', look: body.look ?? {} },
+      create: {
+        userId: user.id,
+        name: body.name ?? 'Explorer',
+        look: body.look ?? {},
+      },
       update: { name: body.name, look: body.look },
     });
   }
 
   @Post('shop/buy')
   async buy(@CurrentUser() user: AuthUser, @Body() body: { itemId: string }) {
-    const item = await this.prisma.virtualItem.findUnique({ where: { id: body.itemId } });
+    const item = await this.prisma.virtualItem.findUnique({
+      where: { id: body.itemId },
+    });
     if (!item) throw new BadRequestException('Item not found');
     const existing = await this.prisma.userInventory.findUnique({
       where: { userId_itemId: { userId: user.id, itemId: item.id } },
     });
     if (existing) throw new BadRequestException('Already owned');
-    const u = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const u = await this.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
     if (u.coins < item.price) throw new BadRequestException('Not enough coins');
 
     const [inv] = await this.prisma.$transaction([
@@ -78,7 +89,12 @@ export class GamificationController {
         data: { coins: { decrement: item.price } },
       }),
       this.prisma.coinTransaction.create({
-        data: { userId: user.id, amount: -item.price, reason: 'SHOP', sourceId: item.id },
+        data: {
+          userId: user.id,
+          amount: -item.price,
+          reason: 'SHOP',
+          sourceId: item.id,
+        },
       }),
     ]);
     return inv;
@@ -90,7 +106,9 @@ export class GamificationController {
       where: { userId_itemId: { userId: user.id, itemId } },
     });
     if (!owned) throw new BadRequestException('Item not owned');
-    const item = await this.prisma.virtualItem.findUniqueOrThrow({ where: { id: itemId } });
+    const item = await this.prisma.virtualItem.findUniqueOrThrow({
+      where: { id: itemId },
+    });
     await this.prisma.$transaction([
       this.prisma.userInventory.updateMany({
         where: { userId: user.id, item: { type: item.type } },
@@ -123,8 +141,14 @@ export class GamificationController {
           where: { status: 'PUBLISHED' },
           orderBy: { order: 'asc' },
           select: {
-            id: true, slug: true, order: true, type: true, estimatedMinutes: true,
-            xpReward: true, coinReward: true, translations: true,
+            id: true,
+            slug: true,
+            order: true,
+            type: true,
+            estimatedMinutes: true,
+            xpReward: true,
+            coinReward: true,
+            translations: true,
           },
         },
       },
@@ -151,7 +175,9 @@ export class GamificationController {
             score: p?.score ?? 0,
           };
         });
-        const allDone = lessonsWithStatus.every((l) => l.status === 'COMPLETED');
+        const allDone = lessonsWithStatus.every(
+          (l) => l.status === 'COMPLETED',
+        );
         const anyDone = lessonsWithStatus.some((l) => l.status === 'COMPLETED');
         return {
           id: w.id,
@@ -161,7 +187,11 @@ export class GamificationController {
           title: pickJsonT(w.title, lang),
           description: pickJsonT(w.description, lang),
           lessons: lessonsWithStatus,
-          unlocked: w.order === 1 || allDone || (w.order > 1 && anyDone) || userWorld?.worldId === w.id,
+          unlocked:
+            w.order === 1 ||
+            allDone ||
+            (w.order > 1 && anyDone) ||
+            userWorld?.worldId === w.id,
           completed: allDone,
         };
       }),
@@ -177,27 +207,49 @@ export class GamificationController {
     if (!firstWorld) throw new BadRequestException('No worlds');
     return this.prisma.userWorld.upsert({
       where: { userId: user.id },
-      create: { userId: user.id, worldId: firstWorld.id, decor: body.decor ?? {} },
+      create: {
+        userId: user.id,
+        worldId: firstWorld.id,
+        decor: body.decor ?? {},
+      },
       update: { decor: body.decor ?? {} },
     });
   }
 
   @Get('stats')
   async stats(@CurrentUser() user: AuthUser) {
-    const [u, lessons, words, reviews, mistakes, games, factsRead, achievements] =
-      await Promise.all([
-        this.prisma.user.findUniqueOrThrow({ where: { id: user.id }, include: { streak: true } }),
-        this.prisma.userProgress.count({ where: { userId: user.id, status: 'COMPLETED' } }),
-        this.prisma.userDictionary.count({ where: { userId: user.id } }),
-        this.prisma.vocabularyReview.count({ where: { userId: user.id } }),
-        this.prisma.userMistake.count({ where: { userId: user.id, resolved: false } }),
-        this.prisma.gameResult.count({ where: { userId: user.id } }),
-        this.prisma.factProgress.count({ where: { userId: user.id } }),
-        this.prisma.userAchievement.count({ where: { userId: user.id } }),
-      ]);
+    const [
+      u,
+      lessons,
+      words,
+      reviews,
+      mistakes,
+      games,
+      factsRead,
+      achievements,
+    ] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+        include: { streak: true },
+      }),
+      this.prisma.userProgress.count({
+        where: { userId: user.id, status: 'COMPLETED' },
+      }),
+      this.prisma.userDictionary.count({ where: { userId: user.id } }),
+      this.prisma.vocabularyReview.count({ where: { userId: user.id } }),
+      this.prisma.userMistake.count({
+        where: { userId: user.id, resolved: false },
+      }),
+      this.prisma.gameResult.count({ where: { userId: user.id } }),
+      this.prisma.factProgress.count({ where: { userId: user.id } }),
+      this.prisma.userAchievement.count({ where: { userId: user.id } }),
+    ]);
     const weekly = await this.prisma.xPTransaction.groupBy({
       by: ['createdAt'],
-      where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 7 * 864e5) } },
+      where: {
+        userId: user.id,
+        createdAt: { gte: new Date(Date.now() - 7 * 864e5) },
+      },
       _sum: { amount: true },
     });
     return {
@@ -212,7 +264,10 @@ export class GamificationController {
       gamesPlayed: games,
       factsRead,
       achievementsEarned: achievements,
-      weeklyXp: weekly.map((w) => ({ date: w.createdAt, xp: w._sum.amount ?? 0 })),
+      weeklyXp: weekly.map((w) => ({
+        date: w.createdAt,
+        xp: w._sum.amount ?? 0,
+      })),
     };
   }
 }

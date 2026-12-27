@@ -48,8 +48,14 @@ export class ContentController {
               where: { status: 'PUBLISHED' },
               orderBy: { order: 'asc' },
               select: {
-                id: true, slug: true, order: true, type: true, estimatedMinutes: true,
-                xpReward: true, coinReward: true, translations: true,
+                id: true,
+                slug: true,
+                order: true,
+                type: true,
+                estimatedMinutes: true,
+                xpReward: true,
+                coinReward: true,
+                translations: true,
               },
             },
           },
@@ -75,24 +81,57 @@ export class ContentController {
 
   @Public()
   @Get('lessons/:id')
-  async lesson(@Param('id') id: string, @Query('lang') lang = 'en') {
+  async lesson(
+    @Param('id') id: string,
+    @Query('lang') lang = 'en',
+    @Query('duration') duration?: string,
+  ) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id },
       include: {
         translations: true,
         exercises: { orderBy: { order: 'asc' } },
-        vocabItems: { include: { vocabulary: { include: { translations: true } } } },
+        vocabItems: {
+          include: { vocabulary: { include: { translations: true } } },
+        },
         world: true,
         grammarTopic: { include: { translations: true } },
       },
     });
     if (!lesson || lesson.status !== 'PUBLISHED') return { error: 'Not found' };
+    // Duration adaptation: scale the exercise count to the student's preferred
+    // lesson length. ~2.5 min per exercise; keep at least 2 and never drop
+    // explanations (grammar block stays intact regardless).
+    const dur = Number(duration);
+    const targetMinutes = [5, 10, 15, 20, 30].includes(dur) ? dur : null;
+    const allExercises = lesson.exercises;
+    const maxByDuration = targetMinutes
+      ? Math.max(2, Math.round(targetMinutes / 2.5))
+      : allExercises.length;
+    // pick evenly across the exercise list so all lesson stages stay represented
+    const exercises =
+      allExercises.length > maxByDuration
+        ? Array.from(
+            { length: maxByDuration },
+            (_, i) =>
+              allExercises[
+                Math.round(
+                  (i * (allExercises.length - 1)) / (maxByDuration - 1),
+                )
+              ],
+          )
+        : allExercises;
     const t = pick(lesson.translations, lang);
     const grammar = lesson.grammarTopic
       ? (() => {
           const gt = pick(lesson.grammarTopic.translations, lang);
           return gt
-            ? { ...gt, topicId: lesson.grammarTopic.id, slug: lesson.grammarTopic.slug, level: lesson.grammarTopic.level }
+            ? {
+                ...gt,
+                topicId: lesson.grammarTopic.id,
+                slug: lesson.grammarTopic.slug,
+                level: lesson.grammarTopic.level,
+              }
             : null;
         })()
       : null;
@@ -107,7 +146,7 @@ export class ContentController {
       worldId: lesson.worldId,
       title: t?.title ?? lesson.slug,
       description: t?.description ?? '',
-      exercises: lesson.exercises.map((e) => ({
+      exercises: exercises.map((e) => ({
         id: e.id,
         order: e.order,
         type: e.type,
@@ -248,7 +287,10 @@ export class ContentController {
 
   @Public()
   @Get('facts')
-  async facts(@Query('lang') lang = 'en', @Query('category') category?: string) {
+  async facts(
+    @Query('lang') lang = 'en',
+    @Query('category') category?: string,
+  ) {
     const facts = await this.prisma.fact.findMany({
       where: { status: 'PUBLISHED', ...(category ? { category } : {}) },
       include: { translations: true },
@@ -267,6 +309,95 @@ export class ContentController {
         question: t?.question ?? null,
         answer: t?.answer ?? null,
         vocab: t?.vocab ?? [],
+      };
+    });
+  }
+
+  /** CEFR level catalog: A0-C2 with honest content availability. */
+  @Public()
+  @Get('levels')
+  async levels(@Query('lang') lang = 'en') {
+    const worlds = await this.prisma.world.findMany({
+      where: { status: 'PUBLISHED', course: { status: 'PUBLISHED' } },
+      include: {
+        _count: { select: { lessons: { where: { status: 'PUBLISHED' } } } },
+      },
+      orderBy: { order: 'asc' },
+    });
+    // world order -> level (mirrors adaptive module mapping)
+    const WORLD_LEVEL: Record<number, string> = {
+      1: 'A0',
+      2: 'A1',
+      3: 'A1',
+      4: 'A1',
+      5: 'A1',
+      6: 'A1',
+    };
+    const perLevel: Record<string, number> = {};
+    for (const w of worlds) {
+      const lv = WORLD_LEVEL[w.order] ?? 'A1';
+      perLevel[lv] = (perLevel[lv] ?? 0) + w._count.lessons;
+    }
+    const LEVEL_META: Record<string, { objectives: string[] }> = {
+      A0: {
+        objectives: [
+          'alphabet',
+          'phonics',
+          'greetings',
+          'numbers',
+          'colors',
+          'basic words',
+        ],
+      },
+      A1: {
+        objectives: [
+          'verb to be',
+          'present simple',
+          'daily routines',
+          'conversations',
+        ],
+      },
+      A2: {
+        objectives: [
+          'past simple',
+          'future forms',
+          'comparatives',
+          'everyday communication',
+        ],
+      },
+      B1: {
+        objectives: [
+          'present perfect',
+          'conditionals',
+          'opinions',
+          'storytelling',
+        ],
+      },
+      B2: {
+        objectives: [
+          'advanced tenses',
+          'reported speech',
+          'argumentative writing',
+        ],
+      },
+      C1: {
+        objectives: ['inversion', 'idioms', 'academic english', 'register'],
+      },
+      C2: {
+        objectives: [
+          'linguistic nuances',
+          'rhetoric',
+          'literary comprehension',
+        ],
+      },
+    };
+    return ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => {
+      const lessons = perLevel[level] ?? 0;
+      return {
+        level,
+        status: lessons > 0 ? 'AVAILABLE' : 'IN_DEVELOPMENT',
+        lessonCount: lessons,
+        objectives: LEVEL_META[level]?.objectives ?? [],
       };
     });
   }
