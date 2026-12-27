@@ -571,6 +571,42 @@ export class ProgressController {
     });
   }
 
+  /**
+   * Retry data for a mistake: returns the original exercise (without the
+   * solution) so the client can re-attempt it. Non-exercise mistakes
+   * (e.g. practice sessions) return kind NONE with a lesson link if any.
+   */
+  @Get('mistakes/:id/retry')
+  async mistakeRetry(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    const m = await this.prisma.userMistake.findFirst({
+      where: { id, userId: user.id },
+    });
+    if (!m) throw new BadRequestException('Mistake not found');
+    if (m.source === 'LESSON' && m.sourceId) {
+      const ex = await this.prisma.exercise.findUnique({
+        where: { id: m.sourceId },
+        include: { lesson: { select: { id: true, slug: true } } },
+      });
+      if (ex) {
+        // strip grading data — the client must not see the answer key
+        const { solution, solutionIndex, solutionByLang, ...safePayload } =
+          (ex.payload as any) ?? {};
+        return {
+          kind: 'EXERCISE',
+          exercise: {
+            id: ex.id,
+            type: ex.type,
+            prompt: ex.prompt,
+            payload: safePayload,
+          },
+          lessonId: ex.lesson?.id ?? m.relatedLessonId,
+          lessonSlug: ex.lesson?.slug ?? null,
+        };
+      }
+    }
+    return { kind: 'NONE', lessonId: m.relatedLessonId, lessonSlug: null };
+  }
+
   // ---------- Vocabulary SRS ----------
 
   @Get('reviews/due')

@@ -5,6 +5,7 @@ import api from '../lib/api';
 import {
   Play, Flame, Star, CheckCircle2, Circle, Clock, RotateCcw,
   BookOpen, Languages, Dumbbell, MessageSquareWarning, GraduationCap,
+  Repeat, Languages as WordsIcon,
 } from 'lucide-react';
 
 const ITEM_ICONS: Record<string, any> = {
@@ -14,6 +15,7 @@ const ITEM_ICONS: Record<string, any> = {
   PRACTICE: Dumbbell,
   MISTAKES: MessageSquareWarning,
   ASSESSMENT: GraduationCap,
+  WEEKLY_REVIEW: Repeat,
 };
 
 export function Dashboard() {
@@ -49,7 +51,13 @@ export function Dashboard() {
               {name ? `${t('dashboard.welcome')}, ${name}` : t('plan.title')}
             </h1>
             <p className="text-slate-500 mt-1">
-              {user?.level ?? 'A0'} • {plan.goalMinutes} {t('common.minutes')} •{' '}
+              {user?.level ?? 'A0'}
+              {plan.mode === 'INTENSIVE' && (
+                <span className="ml-2 badge bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
+                  {t('dashboard.modeIntensive')}
+                </span>
+              )}{' '}
+              • {plan.goalMinutes} {t('common.minutes')} •{' '}
               {plan.doneCount}/{plan.totalCount} {t('plan.done')}
             </p>
           </div>
@@ -112,7 +120,7 @@ export function Dashboard() {
       </div>
 
       {/* Compact status strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
         <div className="card p-4">
           <div className="font-bold text-lg">{user?.level ?? 'A0'}</div>
           <div className="text-xs text-slate-500">{t('common.level')}</div>
@@ -131,6 +139,13 @@ export function Dashboard() {
           <RotateCcw className="mx-auto text-rose-500 mb-1" size={20} />
           <div className="font-bold text-lg">{stats?.reviewsDue ?? 0}</div>
           <div className="text-xs text-slate-500">{t('dashboard.reviewsDue')}</div>
+        </div>
+        <div className="card p-4">
+          <WordsIcon className="mx-auto text-sky-500 mb-1" size={20} />
+          <div className="font-bold text-lg">
+            {plan.items.find((i: any) => i.type === 'NEW_VOCAB')?.detail?.learned ?? 0}
+          </div>
+          <div className="text-xs text-slate-500">{t('dashboard.wordsToday')}</div>
         </div>
       </div>
     </div>
