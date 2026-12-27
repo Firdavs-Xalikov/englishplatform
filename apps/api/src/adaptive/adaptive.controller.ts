@@ -19,8 +19,9 @@ export class AdaptiveController {
   levels() {
     return LEVELS.map((level) => ({
       level,
-      // honest availability: full curriculum exists for A0/A1 today
-      status: level === 'A0' || level === 'A1' ? 'AVAILABLE' : 'IN_DEVELOPMENT',
+      // all levels selectable; only A0/A1 have dedicated content today
+      status: 'AVAILABLE',
+      hasContent: level === 'A0' || level === 'A1',
     }));
   }
 

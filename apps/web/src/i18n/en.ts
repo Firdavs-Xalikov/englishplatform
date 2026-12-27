@@ -523,6 +523,7 @@ export default {
     difficulty: 'Difficulty',
     select: 'Select level',
     inDevelopment: 'In development',
+    curriculumWip: 'Dedicated curriculum in development — you will start with the current course',
     notSure: 'Not sure about your level?',
     notSureDesc: 'Take a quick 10-question test for a recommendation.',
     takeTest: 'Take the test',

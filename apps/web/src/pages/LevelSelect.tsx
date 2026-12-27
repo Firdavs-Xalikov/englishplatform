@@ -32,14 +32,14 @@ export function LevelSelect() {
   });
   const [busy, setBusy] = useState(false);
 
-  const statusOf = (lv: string) =>
-    levels?.find((l: any) => l.level === lv)?.status ?? 'IN_DEVELOPMENT';
+  const hasContent = (lv: string) =>
+    levels?.find((l: any) => l.level === lv)?.hasContent !== false;
 
   /** First published lesson the guest hasn't completed, within the level's worlds. */
   const firstLessonFor = async (level: string): Promise<string | null> => {
     const { data: courses } = await api.get('/content/courses');
     const done = new Set(getGuest().lessons.map((l) => l.lessonId));
-    const worldOrders = level === 'A0' ? [1] : [2, 3, 4, 5, 6];
+    const worldOrders = level === 'A0' ? [1] : [2, 3, 4, 5, 6]; // higher levels start on the full A1 course until their curriculum ships
     for (const c of courses) {
       for (const w of c.worlds ?? []) {
         if (!worldOrders.includes(w.order)) continue;
@@ -80,12 +80,12 @@ export function LevelSelect() {
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((lv) => {
           const Icon = LEVEL_ICONS[lv];
-          const available = statusOf(lv) === 'AVAILABLE';
+          const content = hasContent(lv);
           const dots = { A0: 1, A1: 2, A2: 3, B1: 4, B2: 5, C1: 6, C2: 7 }[lv]!;
           return (
             <div
               key={lv}
-              className={`card p-5 flex flex-col ${available ? 'hover:shadow-lg hover:-translate-y-0.5 transition' : 'opacity-70'}`}
+              className="card p-5 flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition"
             >
               <div className="flex items-center gap-3 mb-3">
                 <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${LEVEL_COLORS[lv]} text-white flex items-center justify-center`}>
@@ -104,15 +104,14 @@ export function LevelSelect() {
                 ))}
               </div>
               <p className="text-xs text-slate-500 mb-4 flex-1">{t(`levels.goals.${lv}`)}</p>
-              {available ? (
-                <button onClick={() => pick(lv)} disabled={busy} className="btn-primary w-full">
-                  {t('levels.select')} <ArrowRight size={16} />
-                </button>
-              ) : (
-                <div className="text-center text-xs font-semibold text-amber-600 bg-amber-50 dark:bg-amber-900/20 rounded-lg py-2">
-                  {t('levels.inDevelopment')}
-                </div>
+              {!content && (
+                <p className="text-[10px] text-amber-600 bg-amber-50 dark:bg-amber-900/20 rounded-lg py-1 px-2 mb-2 text-center">
+                  {t('levels.curriculumWip')}
+                </p>
               )}
+              <button onClick={() => pick(lv)} disabled={busy} className="btn-primary w-full">
+                {t('levels.select')} <ArrowRight size={16} />
+              </button>
             </div>
           );
         })}

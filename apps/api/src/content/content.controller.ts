@@ -395,7 +395,10 @@ export class ContentController {
       const lessons = perLevel[level] ?? 0;
       return {
         level,
-        status: lessons > 0 ? 'AVAILABLE' : 'IN_DEVELOPMENT',
+        // all levels are selectable; hasContent flags where a dedicated
+        // curriculum exists vs. levels still in development
+        status: 'AVAILABLE',
+        hasContent: lessons > 0,
         lessonCount: lessons,
         objectives: LEVEL_META[level]?.objectives ?? [],
       };

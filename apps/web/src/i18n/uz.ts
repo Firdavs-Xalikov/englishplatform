@@ -523,6 +523,7 @@ export default {
     difficulty: 'Qiyinlik',
     select: 'Darajani tanlash',
     inDevelopment: 'Ishlab chiqilmoqda',
+    curriculumWip: 'Maxsus o‘quv rejasi ishlab chiqilmoqda — mavjud kursdan boshlaysiz',
     notSure: 'Darajangizdan ishonchingiz komil emasmi?',
     notSureDesc: 'Tavsiya olish uchun 10 ta savollik qisqa testni topshiring.',
     takeTest: 'Testni topshirish',

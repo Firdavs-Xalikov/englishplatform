@@ -5,11 +5,6 @@ import api from '../lib/api';
 import { getGuest, getGuestLevel } from '../lib/guest';
 import { useAuth } from '../store/auth';
 
-const WORLD_ORDERS: Record<string, number[]> = {
-  A0: [1],
-  A1: [2, 3, 4, 5, 6],
-};
-
 /** Resolves the learner's most appropriate next lesson and opens it. */
 export function LessonStart() {
   const navigate = useNavigate();
@@ -29,7 +24,7 @@ export function LessonStart() {
       return;
     }
     const done = new Set(getGuest().lessons.map((l) => l.lessonId));
-    const orders = WORLD_ORDERS[level] ?? [1, 2, 3, 4, 5, 6];
+    const orders = level === 'A0' ? [1] : [2, 3, 4, 5, 6];
     for (const c of courses as any[]) {
       for (const w of c.worlds ?? []) {
         if (!orders.includes(w.order)) continue;
