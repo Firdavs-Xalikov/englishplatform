@@ -125,7 +125,6 @@ export function LessonPlayer() {
         <p className="text-slate-500 mb-1">{finished.correctCount}/{finished.total}</p>
         <div className="flex justify-center gap-6 my-4 text-lg font-bold">
           <span className="text-amber-600">+{finished.xpEarned} XP</span>
-          <span className="text-yellow-600">+{finished.coinsEarned} {t('common.coins')}</span>
         </div>
         <p className={`font-semibold ${finished.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
           {finished.passed ? t('lesson.passed') : t('lesson.failed')}
@@ -141,7 +140,7 @@ export function LessonPlayer() {
           </div>
         )}
         <div className="flex gap-3 justify-center mt-6">
-          <button className="btn-secondary" onClick={() => navigate(guest ? '/level-select' : '/world')}>{t('common.back')}</button>
+          <button className="btn-secondary" onClick={() => navigate(guest ? '/level-select' : '/roadmap')}>{t('common.back')}</button>
           <button className="btn-primary" onClick={() => navigate(guest ? '/level-select' : '/dashboard')}>{t('common.continue')}</button>
         </div>
       </div>

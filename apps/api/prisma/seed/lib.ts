@@ -169,5 +169,7 @@ export interface CourseSpec {
   order: number;
   title: [string, string, string];
   desc: [string, string, string];
+  /** Defaults to PUBLISHED. DRAFT keeps content in DB but hidden from students. */
+  status?: 'PUBLISHED' | 'DRAFT';
   worlds: WorldSpec[];
 }

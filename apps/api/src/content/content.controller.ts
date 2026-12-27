@@ -95,16 +95,23 @@ export class ContentController {
         vocabItems: {
           include: { vocabulary: { include: { translations: true } } },
         },
-        world: true,
+        world: { include: { course: { select: { status: true } } } },
         grammarTopic: { include: { translations: true } },
       },
     });
-    if (!lesson || lesson.status !== 'PUBLISHED') return { error: 'Not found' };
+    if (
+      !lesson ||
+      lesson.status !== 'PUBLISHED' ||
+      lesson.world?.course?.status !== 'PUBLISHED'
+    )
+      return { error: 'Not found' };
     // Duration adaptation: scale the exercise count to the student's preferred
     // lesson length. ~2.5 min per exercise; keep at least 2 and never drop
     // explanations (grammar block stays intact regardless).
     const dur = Number(duration);
-    const targetMinutes = [5, 10, 15, 20, 30].includes(dur) ? dur : null;
+    const targetMinutes = [5, 10, 15, 20, 30, 45, 60, 90, 120].includes(dur)
+      ? dur
+      : null;
     const allExercises = lesson.exercises;
     const maxByDuration = targetMinutes
       ? Math.max(2, Math.round(targetMinutes / 2.5))

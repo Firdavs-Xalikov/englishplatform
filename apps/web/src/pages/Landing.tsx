@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Play, Map, Bot, Sparkles, BookOpen, Gamepad2, Trophy, Globe } from 'lucide-react';
+import { Play, Map, Bot, Sparkles, BookOpen, Globe } from 'lucide-react';
 import { setLanguage } from '../i18n';
 import { useAuth } from '../store/auth';
 
@@ -56,7 +56,7 @@ export function Landing() {
             <Link to={token ? '/dashboard' : '/level-select'} className="btn-primary text-lg !px-8 !py-3">
               <Play size={20} /> {t('landing.ctaStart')}
             </Link>
-            <Link to="/world" className="btn-secondary text-lg !px-8 !py-3">
+            <Link to="/roadmap" className="btn-secondary text-lg !px-8 !py-3">
               <Map size={20} /> {t('landing.ctaExplore')}
             </Link>
           </div>
@@ -126,22 +126,6 @@ export function Landing() {
               <p className="text-slate-700 dark:text-slate-300 pt-2">{t(`landing.method${i}`)}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Games strip */}
-      <section className="max-w-6xl mx-auto px-4 py-8">
-        <div className="card p-6 flex flex-wrap items-center justify-center gap-6 text-center">
-          <Gamepad2 size={40} className="text-primary-500" />
-          <div>
-            <div className="font-bold text-lg">15+ {t('nav.games').toLowerCase()}</div>
-            <div className="text-slate-500 text-sm">Word Match • Memory Cards • Sentence Builder • Grammar Detective • Vocabulary Battle • Story Adventure</div>
-          </div>
-          <Trophy size={40} className="text-amber-500" />
-          <div>
-            <div className="font-bold text-lg">50+ {t('common.achievements').toLowerCase()}</div>
-            <div className="text-slate-500 text-sm">Streaks • XP • Coins • Virtual shop • Character</div>
-          </div>
         </div>
       </section>
 

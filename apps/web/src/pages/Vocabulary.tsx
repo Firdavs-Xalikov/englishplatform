@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
-import { Volume2, BookmarkPlus, Search, Check } from 'lucide-react';
+import { Volume2, BookmarkPlus, Search, Check, BookMarked, RotateCcw } from 'lucide-react';
 
 function speak(text: string) {
   if (!('speechSynthesis' in window)) return;
@@ -40,8 +41,20 @@ export function Vocabulary() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-3xl font-extrabold mb-1">{t('vocabPage.title')}</h1>
-      <p className="text-slate-500 mb-6">{t('vocabPage.subtitle')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-3xl font-extrabold">{t('vocabPage.title')}</h1>
+          <p className="text-slate-500">{t('vocabPage.subtitle')}</p>
+        </div>
+        <div className="flex gap-2">
+          <Link to="/dictionary" className="badge bg-slate-100 dark:bg-slate-700 px-3 py-2 text-sm font-semibold inline-flex items-center gap-1.5 hover:bg-slate-200 dark:hover:bg-slate-600">
+            <BookMarked size={14} /> {t('nav.dictionary')}
+          </Link>
+          <Link to="/review" className="badge bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 px-3 py-2 text-sm font-semibold inline-flex items-center gap-1.5 hover:bg-rose-100">
+            <RotateCcw size={14} /> {t('review.title')}
+          </Link>
+        </div>
+      </div>
 
       <div className="flex flex-col md:flex-row gap-3 mb-4">
         <div className="relative flex-1">

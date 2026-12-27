@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -24,6 +25,20 @@ export function Roadmap() {
   if (isLoading) return <div className="text-center py-20 text-slate-400">{t('common.loading')}</div>;
   if (!roadmap) return null;
 
+  // first uncompleted lesson in the student's level = "current" position
+  const currentId = useMemo(() => {
+    for (const m of roadmap.modules) {
+      if (!m.inSelectedLevel) continue;
+      const l = m.lessons.find((x: any) => !x.completed);
+      if (l) return l.id;
+    }
+    return null;
+  }, [roadmap]);
+  const currentRef = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    currentRef.current?.scrollIntoView({ block: 'center' });
+  }, [roadmap]);
+
   const nextHref =
     next?.kind === 'LESSON' || next?.kind === 'PRACTICE' || next?.kind === 'REVISION'
       ? `/lesson/${next.lessonId}`
@@ -31,7 +46,7 @@ export function Roadmap() {
         ? '/review'
         : next?.kind === 'EXAM'
           ? '/exams'
-          : '/world';
+          : '/roadmap';
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -102,9 +117,14 @@ export function Roadmap() {
             {m.lessons.map((l: any) => (
               <Link
                 key={l.id}
+                ref={l.id === currentId ? currentRef : undefined}
                 to={`/lesson/${l.id}`}
                 className={`card-sm flex items-center gap-3 p-3 transition hover:border-primary-400 ${
-                  l.completed ? 'opacity-70' : ''
+                  l.id === currentId
+                    ? 'border-primary-400 ring-2 ring-primary-200 dark:ring-primary-900'
+                    : l.completed
+                      ? 'opacity-70'
+                      : ''
                 }`}
               >
                 {l.completed ? (

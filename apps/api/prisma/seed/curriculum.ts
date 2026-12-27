@@ -589,6 +589,10 @@ const LEVEL_WORLDS: Record<string, WorldSpec[]> = {
   C2: C2_WORLDS,
 };
 
+/** Levels with a complete, published curriculum. A2–C2 content is kept in the
+ *  repo/DB as DRAFT so it can be published once it reaches production quality. */
+export const PUBLISHED_COURSE_LEVELS = new Set(['A0', 'A1']);
+
 export const EXTRA_COURSES: CourseSpec[] = (['A2', 'B1', 'B2', 'C1', 'C2'] as const).map((level) => {
   const meta = COURSE_META[level];
   const thematic = LEVEL_WORLDS[level];
@@ -600,6 +604,7 @@ export const EXTRA_COURSES: CourseSpec[] = (['A2', 'B1', 'B2', 'C1', 'C2'] as co
     order: meta.order,
     title: meta.title,
     desc: meta.desc,
+    status: PUBLISHED_COURSE_LEVELS.has(level) ? 'PUBLISHED' : 'DRAFT',
     worlds: [grammarWorld(level, 1), ...worlds],
   };
 });

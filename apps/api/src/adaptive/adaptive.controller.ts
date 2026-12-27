@@ -40,6 +40,11 @@ export class AdaptiveController {
     return this.adaptive.getNext(user.id);
   }
 
+  @Get('daily-plan')
+  dailyPlan(@CurrentUser() user: AuthUser, @Query('lang') lang = 'en') {
+    return this.adaptive.getDailyPlan(user.id, lang);
+  }
+
   @Get('roadmap')
   roadmap(@CurrentUser() user: AuthUser, @Query('lang') lang = 'en') {
     return this.adaptive.getRoadmap(user.id, lang);

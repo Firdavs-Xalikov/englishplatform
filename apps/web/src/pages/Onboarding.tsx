@@ -116,7 +116,7 @@ export function Onboarding() {
           <div className="space-y-2">
             <h2 className="font-semibold">{t('onboarding.dailyTime')}</h2>
             <div className="grid grid-cols-3 gap-2">
-              {[5, 10, 15, 20, 30].map((m) => (
+              {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((m) => (
                 <button key={m} onClick={() => set('dailyGoalMinutes', m)}
                   className={`rounded-xl border p-4 font-bold transition ${data.dailyGoalMinutes === m ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700' : 'border-slate-200 dark:border-slate-700 hover:border-primary-300'}`}>
                   {m} min
@@ -130,7 +130,7 @@ export function Onboarding() {
           <div className="space-y-2">
             <h2 className="font-semibold">{t('onboarding.activities')}</h2>
             <div className="grid grid-cols-2 gap-2">
-              {['lessons', 'games', 'listening', 'speaking', 'reading'].map((a) => (
+              {['lessons', 'listening', 'speaking', 'reading'].map((a) => (
                 <button key={a} onClick={() => toggle(a.toUpperCase())}
                   className={`rounded-xl border p-4 font-medium transition ${data.activities.includes(a.toUpperCase()) ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700' : 'border-slate-200 dark:border-slate-700 hover:border-primary-300'}`}>
                   {t(`onboarding.act${a.charAt(0).toUpperCase() + a.slice(1)}`)}

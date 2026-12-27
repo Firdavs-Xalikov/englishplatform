@@ -80,7 +80,7 @@ export function GrammarTopic() {
           </div>
         )}
       </div>
-      <Link to="/world" className="btn-primary mt-4 inline-flex">{t('grammarPage.practice')} →</Link>
+      <Link to="/roadmap" className="btn-primary mt-4 inline-flex">{t('grammarPage.practice')} →</Link>
     </div>
   );
 }

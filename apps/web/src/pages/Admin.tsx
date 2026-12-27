@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { Users, BookOpen, BarChart3, Layers, CheckCircle2 } from 'lucide-react';
 
-const RESOURCES = ['lessons', 'vocabulary', 'grammar', 'facts', 'games'] as const;
+const RESOURCES = ['lessons', 'vocabulary', 'grammar', 'facts'] as const;
 type Resource = (typeof RESOURCES)[number];
 
 export function Admin() {
@@ -51,7 +51,7 @@ export function Admin() {
       {tab === 'overview' && stats && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {['users', 'lessons', 'vocabulary', 'exercises', 'facts', 'games', 'achievements', 'exams'].map((k) => (
+            {['users', 'lessons', 'vocabulary', 'exercises', 'facts', 'achievements', 'exams'].map((k) => (
               <div key={k} className="card p-5 text-center">
                 <div className="text-3xl font-black text-primary-600">{stats[k] ?? 0}</div>
                 <div className="text-xs text-slate-500 capitalize">{k}</div>

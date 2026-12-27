@@ -338,12 +338,20 @@ export class AdaptiveService {
           })
         : null;
       const lesson = await this.prisma.lesson.findFirst({
-        where: { status: 'PUBLISHED', grammarTopic: { slug } },
+        where: {
+          status: 'PUBLISHED',
+          world: { course: { status: 'PUBLISHED' } },
+          grammarTopic: { slug },
+        },
         orderBy: { order: 'asc' },
       });
       if (preRow && preRow.score < 40 && preSlugs[0] !== slug) {
         const preLesson = await this.prisma.lesson.findFirst({
-          where: { status: 'PUBLISHED', grammarTopic: { slug: preSlugs[0] } },
+          where: {
+            status: 'PUBLISHED',
+            world: { course: { status: 'PUBLISHED' } },
+            grammarTopic: { slug: preSlugs[0] },
+          },
           orderBy: { order: 'asc' },
         });
         if (preLesson) {
@@ -412,6 +420,153 @@ export class AdaptiveService {
       kind: 'EXAM',
       examSlug: exam?.slug ?? null,
       reason: 'level_complete',
+    };
+  }
+
+  /**
+   * Personalized daily learning plan. Stateless: computed from the user's
+   * level, study-time budget, spaced-repetition queues, mistakes, and the
+   * adaptive "next" recommendation. Items carry i18n keys + params so the
+   * client can render them in the interface language.
+   */
+  async getDailyPlan(userId: string, lang = 'en') {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+
+    const [
+      user,
+      dueVocab,
+      vocabReviewedToday,
+      dueTopics,
+      topicsReviewedToday,
+      openMistakes,
+      wordsLearnedToday,
+      next,
+    ] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        include: { profile: true },
+      }),
+      this.prisma.vocabularyReview.count({
+        where: { userId, dueAt: { lte: new Date() } },
+      }),
+      this.prisma.vocabularyReview.count({
+        where: { userId, lastReviewedAt: { gte: start } },
+      }),
+      this.prisma.topicReview.count({
+        where: { userId, dueAt: { lte: new Date() } },
+      }),
+      this.prisma.topicReview.count({
+        where: { userId, lastReviewedAt: { gte: start } },
+      }),
+      this.prisma.userMistake.count({
+        where: { userId, resolved: false },
+      }),
+      this.prisma.userDictionary.count({
+        where: { userId, createdAt: { gte: start } },
+      }),
+      this.getNext(userId),
+    ]);
+
+    const goalMinutes = Math.max(
+      5,
+      user?.profile?.dailyGoalMinutes ?? user?.profile?.lessonDurationMinutes ?? 20,
+    );
+    // new-word daily target: 20 by default, scaled down for short sessions
+    const newWordTarget = Math.min(20, Math.max(5, Math.round(goalMinutes * 0.7)));
+
+    const items: any[] = [];
+    const pct = (p: number) => Math.max(5, Math.round((goalMinutes * p) / 5) * 5);
+
+    // 1. spaced repetition — words + topics
+    const reviewDue = dueVocab + dueTopics;
+    items.push({
+      type: 'VOCAB_REVIEW',
+      titleKey: 'plan.vocabReview',
+      minutes: pct(0.2),
+      href: '/review',
+      done: reviewDue === 0,
+      detail: { dueWords: dueVocab, dueTopics },
+    });
+
+    // 2. new vocabulary
+    items.push({
+      type: 'NEW_VOCAB',
+      titleKey: 'plan.newVocab',
+      minutes: pct(0.25),
+      href: '/vocabulary',
+      done: wordsLearnedToday >= newWordTarget,
+      detail: { target: newWordTarget, learned: wordsLearnedToday },
+    });
+
+    // 3. grammar — lesson, weak-topic practice, or level assessment
+    if (next.kind === 'EXAM') {
+      items.push({
+        type: 'ASSESSMENT',
+        titleKey: 'plan.assessment',
+        minutes: pct(0.4),
+        href: '/exams',
+        done: false,
+        detail: { examSlug: next.examSlug },
+      });
+    } else if (next.lessonId) {
+      const lesson = await this.prisma.lesson.findUnique({
+        where: { id: next.lessonId },
+        include: { translations: true },
+      });
+      const lt = lesson
+        ? (pick(lesson.translations as any, lang) as { title?: string } | null)
+        : null;
+      items.push({
+        type: 'GRAMMAR',
+        titleKey:
+          next.kind === 'REVISION'
+            ? 'plan.grammarRevision'
+            : next.kind === 'PRACTICE'
+              ? 'plan.grammarPractice'
+              : 'plan.grammarLesson',
+        minutes: pct(0.35),
+        href: `/lesson/${next.lessonId}`,
+        done: false,
+        detail: {
+          lessonTitle: lt?.title ?? null,
+          reason: next.reason,
+          mastery: next.mastery ?? null,
+        },
+      });
+    }
+
+    // 4. practical skill — rotate listening/speaking/reading/writing by weekday
+    const skills = ['listening', 'speaking', 'reading', 'writing'];
+    const skill = skills[new Date().getDay() % skills.length];
+    items.push({
+      type: 'PRACTICE',
+      titleKey: 'plan.practice',
+      minutes: pct(0.1),
+      href: `/practice/${skill}`,
+      done: false,
+      detail: { skill },
+    });
+
+    // 5. mistake correction
+    items.push({
+      type: 'MISTAKES',
+      titleKey: 'plan.mistakes',
+      minutes: pct(0.1),
+      href: '/mistakes',
+      done: openMistakes === 0,
+      detail: { open: openMistakes },
+    });
+
+    const doneCount = items.filter((i) => i.done).length;
+    return {
+      date: start.toISOString(),
+      goalMinutes,
+      newWordTarget,
+      items,
+      doneCount,
+      totalCount: items.length,
+      next,
     };
   }
 

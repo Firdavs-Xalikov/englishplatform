@@ -29,7 +29,8 @@ class LevelDto {
 }
 
 class LearningPrefsDto {
-  @IsOptional() @IsIn([5, 10, 15, 20, 30]) lessonDurationMinutes?: number;
+  @IsOptional() @IsIn([5, 10, 15, 20, 30, 45, 60, 90, 120]) lessonDurationMinutes?: number;
+  @IsOptional() @IsInt() @Min(5) @Max(120) dailyGoalMinutes?: number;
   @IsOptional() @IsString() interests?: string; // comma-separated
 }
 
@@ -150,10 +151,12 @@ export class UsersController {
       create: {
         userId: user.id,
         lessonDurationMinutes: dto.lessonDurationMinutes ?? 10,
+        dailyGoalMinutes: dto.dailyGoalMinutes ?? 10,
         interests,
       },
       update: {
         lessonDurationMinutes: dto.lessonDurationMinutes ?? undefined,
+        dailyGoalMinutes: dto.dailyGoalMinutes ?? undefined,
         interests: dto.interests !== undefined ? interests : undefined,
       },
     });

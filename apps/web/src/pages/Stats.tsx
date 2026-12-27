@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { BookOpen, Target, Flame, Zap, Gamepad2, Compass, Trophy, Coins } from 'lucide-react';
+import { BookOpen, Target, Flame, Zap, Trophy } from 'lucide-react';
 
 const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -20,6 +20,10 @@ export function Stats() {
     queryKey: ['adaptive-gaps'],
     queryFn: async () => (await api.get('/adaptive/gaps')).data,
   });
+  const { data: leaderboard } = useQuery({
+    queryKey: ['leaderboard'],
+    queryFn: async () => (await api.get('/social/leaderboard')).data,
+  });
 
   if (!data) return <div className="text-center py-20 text-slate-400">{t('common.loading')}</div>;
 
@@ -34,12 +38,9 @@ export function Stats() {
 
   const cards = [
     { icon: Zap, label: t('stats.totalXp'), value: data.xp ?? 0, color: 'text-amber-500 bg-amber-100 dark:bg-amber-900/40' },
-    { icon: Coins, label: t('stats.totalCoins'), value: data.coins ?? 0, color: 'text-yellow-600 bg-yellow-100 dark:bg-yellow-900/40' },
     { icon: Flame, label: t('stats.streak'), value: data.streak?.current ?? 0, color: 'text-orange-500 bg-orange-100 dark:bg-orange-900/40' },
     { icon: BookOpen, label: t('stats.lessonsCompleted'), value: data.lessonsCompleted ?? 0, color: 'text-emerald-500 bg-emerald-100 dark:bg-emerald-900/40' },
     { icon: Target, label: t('stats.wordsLearned'), value: data.wordsLearned ?? 0, color: 'text-primary-500 bg-primary-100 dark:bg-primary-900/40' },
-    { icon: Gamepad2, label: t('stats.gamesPlayed'), value: data.gamesPlayed ?? 0, color: 'text-pink-500 bg-pink-100 dark:bg-pink-900/40' },
-    { icon: Compass, label: t('stats.factsRead'), value: data.factsRead ?? 0, color: 'text-sky-500 bg-sky-100 dark:bg-sky-900/40' },
     { icon: Trophy, label: t('stats.achievementsEarned'), value: data.achievementsEarned ?? 0, color: 'text-violet-500 bg-violet-100 dark:bg-violet-900/40' },
   ];
 
@@ -103,6 +104,24 @@ export function Stats() {
           </div>
         </div>
       )}
+
+      <div className="card p-5 mb-6">
+        <h2 className="font-bold mb-4 flex items-center gap-2"><Trophy size={18} className="text-amber-500" /> {t('social.leaderboard')}</h2>
+        {(!leaderboard || leaderboard.length === 0) ? (
+          <p className="text-sm text-slate-500">{t('social.emptyLeaderboard')}</p>
+        ) : (
+          <div className="space-y-1">
+            {leaderboard.slice(0, 10).map((u: any, i: number) => (
+              <div key={u.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm">
+                <span className="w-6 font-bold text-slate-400">{i + 1}</span>
+                <span className="flex-1 font-medium truncate">{u.name}</span>
+                <span className="text-xs text-slate-500">{u.streak ?? 0}d</span>
+                <span className="font-bold text-amber-600 w-16 text-right">{u.xp ?? 0} XP</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="card p-5">
         <h2 className="font-bold mb-4">{t('stats.weeklyXp')}</h2>

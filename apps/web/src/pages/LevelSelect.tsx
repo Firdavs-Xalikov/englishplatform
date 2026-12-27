@@ -21,6 +21,8 @@ const LEVEL_COLORS: Record<string, string> = {
   C2: 'from-slate-500 to-slate-700',
 };
 
+const DURATIONS = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+
 export function LevelSelect() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -31,6 +33,8 @@ export function LevelSelect() {
     queryFn: async () => (await api.get('/content/levels')).data,
   });
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [minutes, setMinutes] = useState(20);
 
   const hasContent = (lv: string) =>
     levels?.find((l: any) => l.level === lv)?.hasContent !== false;
@@ -51,17 +55,23 @@ export function LevelSelect() {
     return null;
   };
 
-  const pick = async (level: string) => {
+  const confirm = async () => {
+    const level = picked;
+    if (!level) return;
     setBusy(true);
     try {
       if (isGuest() && !token) {
-        saveGuest({ level });
+        saveGuest({ level, durationMinutes: minutes });
         const lessonId = await firstLessonFor(level);
         navigate(lessonId ? `/lesson/${lessonId}` : '/lesson-start');
         return;
       }
       try {
         await api.patch('/users/me/level', { level });
+        await api.patch('/users/me/learning-prefs', {
+          lessonDurationMinutes: minutes,
+          dailyGoalMinutes: minutes,
+        });
       } catch { /* level may already be set via onboarding */ }
       navigate('/roadmap');
     } finally {
@@ -69,16 +79,45 @@ export function LevelSelect() {
     }
   };
 
+  if (picked) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-10">
+        <div className="text-center mb-8">
+          <Clock className="mx-auto text-primary-500 mb-3" size={40} />
+          <h1 className="text-2xl font-extrabold">{t('levels.durationTitle', { level: picked })}</h1>
+          <p className="text-slate-500 mt-2">{t('levels.durationSubtitle')}</p>
+        </div>
+        <div className="grid grid-cols-3 gap-2 mb-6">
+          {DURATIONS.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMinutes(m)}
+              className={`rounded-xl border p-4 font-bold transition ${minutes === m ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700' : 'border-slate-200 dark:border-slate-700 hover:border-primary-300'}`}
+            >
+              {m}<span className="block text-xs font-normal text-slate-400">{t('common.minutes')}</span>
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-3">
+          <button className="btn-ghost flex-1" onClick={() => setPicked(null)}>{t('common.back')}</button>
+          <button className="btn-primary flex-1" disabled={busy} onClick={confirm}>
+            {t('levels.startLearning')} <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
+    <div className="max-w-3xl mx-auto px-4 py-10">
       <div className="text-center mb-10">
         <Compass className="mx-auto text-primary-500 mb-3" size={40} />
         <h1 className="text-3xl font-extrabold">{t('levels.title')}</h1>
         <p className="text-slate-500 mt-2 max-w-xl mx-auto">{t('levels.subtitle')}</p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((lv) => {
+      <div className="grid sm:grid-cols-2 gap-4">
+        {['A0', 'A1'].map((lv) => {
           const Icon = LEVEL_ICONS[lv];
           const content = hasContent(lv);
           const dots = { A0: 1, A1: 2, A2: 3, B1: 4, B2: 5, C1: 6, C2: 7 }[lv]!;
@@ -109,7 +148,7 @@ export function LevelSelect() {
                   {t('levels.curriculumWip')}
                 </p>
               )}
-              <button onClick={() => pick(lv)} disabled={busy} className="btn-primary w-full">
+              <button onClick={() => setPicked(lv)} disabled={busy || !content} className="btn-primary w-full">
                 {t('levels.select')} <ArrowRight size={16} />
               </button>
             </div>

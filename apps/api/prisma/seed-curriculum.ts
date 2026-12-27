@@ -61,14 +61,14 @@ async function main() {
   for (const cs of EXTRA_COURSES) {
     const c = await prisma.course.upsert({
       where: { slug: cs.slug },
-      update: {},
+      update: { status: cs.status ?? 'PUBLISHED' },
       create: {
         slug: cs.slug,
         level: cs.level,
         order: cs.order,
         title: T(...cs.title),
         description: T(...cs.desc),
-        status: 'PUBLISHED',
+        status: cs.status ?? 'PUBLISHED',
       },
     });
     levelCourseIds.set(cs.level, c.id);
@@ -109,14 +109,15 @@ async function main() {
     if (!mistakes.length) continue;
     const pool = [...new Set(mistakes.flatMap((m) => [m.right, m.wrong]))];
     const picked = [...mistakes].sort(() => Math.random() - 0.5).slice(0, 12);
+    const examStatus = (le as any).courseLevel ? 'DRAFT' : 'PUBLISHED';
     const exam = await prisma.exam.upsert({
       where: { slug: le.slug },
-      update: {},
+      update: { status: examStatus },
       create: {
         slug: le.slug,
         level: le.level,
         title: T(...le.title),
-        status: 'PUBLISHED',
+        status: examStatus,
         courseId: (le as any).courseLevel ? levelCourseIds.get((le as any).courseLevel) : LEGACY_COURSE?.id,
       },
     });

@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  Home, Map, BookOpen, Gamepad2, Bot, Compass, Trophy,
-  ShoppingBag, User, Settings, LogOut, Flame, Coins, Star,
-  BookMarked, AlertCircle, BarChart3, Award, Users, Globe,
+  Home, Route, BookOpen, BookMarked, Dumbbell, Bot,
+  User, Settings, LogOut, Flame, Star, BarChart3, Globe,
 } from 'lucide-react';
 import { useAuth } from '../store/auth';
 import { setLanguage } from '../i18n';
@@ -13,22 +12,12 @@ import api from '../lib/api';
 
 const NAV = [
   { to: '/dashboard', icon: Home, key: 'dashboard' },
-  { to: '/world', icon: Map, key: 'world' },
+  { to: '/roadmap', icon: Route, key: 'roadmap' },
   { to: '/grammar', icon: BookOpen, key: 'grammar' },
   { to: '/vocabulary', icon: BookMarked, key: 'vocabulary' },
-  { to: '/games', icon: Gamepad2, key: 'games' },
+  { to: '/practice/listening', icon: Dumbbell, key: 'practice' },
   { to: '/tutor', icon: Bot, key: 'tutor' },
-  { to: '/conversations', icon: Users, key: 'conversations' },
-  { to: '/discover', icon: Compass, key: 'discover' },
-  { to: '/mistakes', icon: AlertCircle, key: 'mistakes' },
-  { to: '/dictionary', icon: BookMarked, key: 'dictionary' },
-  { to: '/social', icon: Users, key: 'friends' },
-  { to: '/achievements', icon: Trophy, key: 'achievements' },
-  { to: '/shop', icon: ShoppingBag, key: 'shop' },
-  { to: '/character', icon: User, key: 'character' },
-  { to: '/world-decor', icon: Home, key: 'worldDecor' },
-  { to: '/exams', icon: Award, key: 'certificates' },
-  { to: '/stats', icon: BarChart3, key: 'stats' },
+  { to: '/stats', icon: BarChart3, key: 'progress' },
 ];
 
 export function Layout() {
@@ -110,7 +99,6 @@ export function Layout() {
           <div className="flex items-center gap-2">
             <StatPill icon={<Flame size={16} className="text-orange-500" />} value={user?.streak?.current ?? 0} title={t('common.streak')} />
             <StatPill icon={<Star size={16} className="text-amber-500" />} value={user?.xp ?? 0} title={t('common.xp')} />
-            <StatPill icon={<Coins size={16} className="text-yellow-600" />} value={user?.coins ?? 0} title={t('common.coins')} />
             <select
               className="input !w-auto !py-1.5 !px-2 text-sm"
               value={i18n.language}
@@ -126,7 +114,7 @@ export function Layout() {
 
         {/* Mobile bottom nav */}
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 flex justify-around border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2">
-          {[NAV[0], NAV[1], NAV[4], NAV[7], NAV[16]].map(({ to, icon: Icon }) => (
+          {[NAV[0], NAV[1], NAV[3], NAV[5], NAV[6]].map(({ to, icon: Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => `p-2 ${isActive ? 'text-primary-600' : 'text-slate-400'}`}>
               <Icon size={20} />
             </NavLink>

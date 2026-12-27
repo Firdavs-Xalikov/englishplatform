@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { useAuth } from '../store/auth';
-import { Zap, Flame, BookOpen, Coins, Edit3, Save, Download, Trash2 } from 'lucide-react';
+import { Zap, Flame, BookOpen, Edit3, Save, Download, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 export function Profile() {
@@ -114,12 +114,11 @@ export function Profile() {
         {editing && <button className="btn-primary" onClick={() => update.mutate()} disabled={update.isPending}>{t('common.save')}</button>}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
         {[
           { icon: Zap, label: t('stats.totalXp'), value: stats?.xp ?? user?.xp ?? 0, color: 'text-amber-500' },
           { icon: Flame, label: t('stats.streak'), value: stats?.streak?.current ?? 0, color: 'text-orange-500' },
           { icon: BookOpen, label: t('stats.wordsLearned'), value: stats?.wordsLearned ?? 0, color: 'text-emerald-500' },
-          { icon: Coins, label: t('common.coins'), value: stats?.coins ?? user?.coins ?? 0, color: 'text-yellow-500' },
         ].map((c, i) => (
           <div key={i} className="card p-4 text-center">
             <c.icon className={`mx-auto mb-1 ${c.color}`} size={20} />
