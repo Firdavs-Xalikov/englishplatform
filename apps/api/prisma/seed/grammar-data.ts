@@ -2204,4 +2204,639 @@ export const GRAMMAR: GrammarSeed[] = [
       },
     ],
   },
+  // ---------- A1 extension topics ----------
+  {
+    slug: 'object-pronouns',
+    order: 15,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Object pronouns (me, him, her, us, them)',
+        explanation:
+          'Object pronouns replace a noun that receives the action. After verbs and prepositions we use me, you, him, her, it, us, them — not I/he/she.',
+        formula: 'Subject → Object: I→me, he→him, she→her, we→us, they→them',
+        examples: [
+          { en: 'She loves me.', translation: 'Она любит меня.' },
+          { en: 'I see him every day.', translation: 'Я вижу его каждый день.' },
+          { en: 'Give it to her, please.', translation: 'Дай это ей, пожалуйста.' },
+          { en: 'They invited us to dinner.', translation: 'Они пригласили нас на ужин.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She loves I.', right: 'She loves me.', explanation: 'After a verb use the object form "me".' },
+          { wrong: 'Give it to she.', right: 'Give it to her.', explanation: 'After a preposition use "her".' },
+          { wrong: 'He saw they.', right: 'He saw them.', explanation: 'Use "them" for more than one person.' },
+        ],
+        summary: 'After verbs/prepositions: me, him, her, us, them',
+      },
+      {
+        lang: 'ru',
+        title: 'Объектные местоимения (me, him, her, us, them)',
+        explanation:
+          'Объектные местоимения заменяют существительное, над которым совершается действие. После глаголов и предлогов используем me, you, him, her, it, us, them — не I/he/she.',
+        formula: 'I→me, he→him, she→her, we→us, they→them',
+        examples: [
+          { en: 'She loves me.', translation: 'Она любит меня.' },
+          { en: 'I see him every day.', translation: 'Я вижу его каждый день.' },
+          { en: 'They invited us to dinner.', translation: 'Они пригласили нас на ужин.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She loves I.', right: 'She loves me.', explanation: 'После глагола — me.' },
+          { wrong: 'Give it to she.', right: 'Give it to her.', explanation: 'После предлога — her.' },
+        ],
+        summary: 'После глаголов и предлогов: me, him, her, us, them',
+      },
+      {
+        lang: 'uz',
+        title: 'To‘ldiruvchi olmoshlar (me, him, her, us, them)',
+        explanation:
+          'To‘ldiruvchi olmoshlar harakat qilingan narsani almashtiradi. Feil va predloglardan keyin me, you, him, her, it, us, them ishlatamiz — I/he/she emas.',
+        formula: 'I→me, he→him, she→her, we→us, they→them',
+        examples: [
+          { en: 'She loves me.', translation: 'U meni sevadi.' },
+          { en: 'I see him every day.', translation: 'Men uni har kuni ko‘raman.' },
+          { en: 'They invited us to dinner.', translation: 'Ular bizni kechki ovqatga taklif qildi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'She loves I.', right: 'She loves me.', explanation: 'Feildan keyin me ishlating.' },
+          { wrong: 'Give it to she.', right: 'Give it to her.', explanation: 'Predlogdan keyin her ishlating.' },
+        ],
+        summary: 'Feil/predloglardan keyin: me, him, her, us, them',
+      },
+    ],
+  },
+  {
+    slug: 'contractions',
+    order: 16,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Contractions (I\'m, don\'t, can\'t)',
+        explanation:
+          'Contractions are short forms we use in everyday speech and writing. They join two words with an apostrophe: I am → I\'m, do not → don\'t, cannot → can\'t, it is → it\'s.',
+        formula: 'I am→I\'m | do not→don\'t | does not→doesn\'t | cannot→can\'t | it is→it\'s',
+        examples: [
+          { en: 'I\'m a student.', translation: 'Я студент.' },
+          { en: 'She doesn\'t like coffee.', translation: 'Она не любит кофе.' },
+          { en: 'We can\'t come today.', translation: 'Мы не можем прийти сегодня.' },
+          { en: 'It\'s a beautiful day.', translation: 'Прекрасный день.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I amn\'t happy → I isn\'t happy confusion', right: 'I\'m not happy.', explanation: 'The negative of "I am" is "I\'m not", not "I aren\'t".' },
+          { wrong: 'He don\'t like tea.', right: 'He doesn\'t like tea.', explanation: 'With he/she/it use doesn\'t.' },
+        ],
+        summary: 'I\'m, don\'t, doesn\'t, can\'t, it\'s — short everyday forms',
+      },
+      {
+        lang: 'ru',
+        title: 'Сокращения (I\'m, don\'t, can\'t)',
+        explanation:
+          'Сокращения — короткие формы для разговорной речи и неформального письма. Два слова соединяются апострофом: I am → I\'m, do not → don\'t, cannot → can\'t.',
+        formula: 'I am→I\'m | do not→don\'t | does not→doesn\'t | cannot→can\'t',
+        examples: [
+          { en: 'I\'m a student.', translation: 'Я студент.' },
+          { en: 'She doesn\'t like coffee.', translation: 'Она не любит кофе.' },
+          { en: 'We can\'t come today.', translation: 'Мы не можем прийти сегодня.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He don\'t like tea.', right: 'He doesn\'t like tea.', explanation: 'С he/she/it — doesn\'t.' },
+          { wrong: 'I am not → I aren\'t', right: 'I\'m not', explanation: 'Отрицание "I am" — "I\'m not".' },
+        ],
+        summary: 'I\'m, don\'t, doesn\'t, can\'t — разговорные формы',
+      },
+      {
+        lang: 'uz',
+        title: 'Qisqartmalar (I\'m, don\'t, can\'t)',
+        explanation:
+          'Qisqartmalar kundalik nutq va yozuvda ishlatiladigan qisqa shakllar. Ikkita so‘z apostrof bilan birlashadi: I am → I\'m, do not → don\'t, cannot → can\'t.',
+        formula: 'I am→I\'m | do not→don\'t | does not→doesn\'t | cannot→can\'t',
+        examples: [
+          { en: 'I\'m a student.', translation: 'Men o‘quvchiman.' },
+          { en: 'She doesn\'t like coffee.', translation: 'U qahvani yoqtirmaydi.' },
+          { en: 'We can\'t come today.', translation: 'Bugun kela olmaymiz.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He don\'t like tea.', right: 'He doesn\'t like tea.', explanation: 'he/she/it bilan doesn\'t.' },
+        ],
+        summary: 'I\'m, don\'t, doesn\'t, can\'t — qisqa shakllar',
+      },
+    ],
+  },
+  {
+    slug: 'possessives',
+    order: 17,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Possessives (my, your, his, her... and \'s)',
+        explanation:
+          'Possessive adjectives show who something belongs to: my, your, his, her, its, our, their. For names and singular nouns we add \'s: Anna\'s book, my brother\'s car.',
+        formula: 'my/your/his/her/its/our/their + noun | name + \'s',
+        examples: [
+          { en: 'This is my bag.', translation: 'Это моя сумка.' },
+          { en: 'Her name is Anna.', translation: 'Её зовут Анна.' },
+          { en: 'Tom\'s phone is new.', translation: 'Телефон Тома новый.' },
+          { en: 'Their house is big.', translation: 'Их дом большой.' },
+        ],
+        commonMistakes: [
+          { wrong: 'This is mine bag.', right: 'This is my bag.', explanation: 'Before a noun use "my", not "mine".' },
+          { wrong: 'The dog\'s it bone.', right: 'The dog\'s bone.', explanation: 'Use \'s for the owner: the dog\'s bone.' },
+        ],
+        summary: 'my/your/his/her/its/our/their + noun; name + \'s',
+      },
+      {
+        lang: 'ru',
+        title: 'Притяжательные местоимения (my, your, his... и \'s)',
+        explanation:
+          'Притяжательные прилагательные показывают принадлежность: my, your, his, her, its, our, their. Для имён и единственного числа добавляем \'s: Anna\'s book, my brother\'s car.',
+        formula: 'my/your/his/her/its/our/their + сущ. | имя + \'s',
+        examples: [
+          { en: 'This is my bag.', translation: 'Это моя сумка.' },
+          { en: 'Her name is Anna.', translation: 'Её зовут Анна.' },
+          { en: 'Tom\'s phone is new.', translation: 'Телефон Тома новый.' },
+        ],
+        commonMistakes: [
+          { wrong: 'This is mine bag.', right: 'This is my bag.', explanation: 'Перед существительным — my.' },
+        ],
+        summary: 'my/your/his/her/its/our/their + сущ.; имя + \'s',
+      },
+      {
+        lang: 'uz',
+        title: 'Egallik olmoshlari (my, your, his... va \'s)',
+        explanation:
+          'Egallik sifatlari egalikni ko‘rsatadi: my, your, his, her, its, our, their. Ismlar va birlik otlar uchun \'s qo‘shiladi: Anna\'s book, my brother\'s car.',
+        formula: 'my/your/his/her/its/our/their + ot | ism + \'s',
+        examples: [
+          { en: 'This is my bag.', translation: 'Bu mening sumkam.' },
+          { en: 'Her name is Anna.', translation: 'Uning ismi Anna.' },
+          { en: 'Tom\'s phone is new.', translation: 'Tomning telefoni yangi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'This is mine bag.', right: 'This is my bag.', explanation: 'Ot oldidan my ishlating.' },
+        ],
+        summary: 'my/your/his/her/its/our/their + ot; ism + \'s',
+      },
+    ],
+  },
+  {
+    slug: 'some-any',
+    order: 18,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Some and any',
+        explanation:
+          'Use "some" in positive sentences and "any" in negative sentences and questions. Some = an amount we don\'t name; any = none or we don\'t know.',
+        formula: '(+) some | (−/?) any',
+        examples: [
+          { en: 'I have some money.', translation: 'У меня есть немного денег.' },
+          { en: 'I don\'t have any money.', translation: 'У меня нет денег.' },
+          { en: 'Do you have any brothers?', translation: 'У тебя есть братья?' },
+          { en: 'Would you like some tea?', translation: 'Хочешь чаю?' },
+        ],
+        commonMistakes: [
+          { wrong: 'I don\'t have some money.', right: 'I don\'t have any money.', explanation: 'In negatives use "any".' },
+          { wrong: 'Do you have some tea?', right: 'Do you have any tea?', explanation: 'In questions use "any" (except offers).' },
+        ],
+        summary: 'Positive → some; negative/question → any',
+      },
+      {
+        lang: 'ru',
+        title: 'Some и any',
+        explanation:
+          '"Some" используется в утвердительных предложениях, "any" — в отрицательных и вопросах. Some — какое-то количество; any — никакое или неизвестное.',
+        formula: '(+) some | (−/?) any',
+        examples: [
+          { en: 'I have some money.', translation: 'У меня есть немного денег.' },
+          { en: 'I don\'t have any money.', translation: 'У меня нет денег.' },
+          { en: 'Do you have any brothers?', translation: 'У тебя есть братья?' },
+        ],
+        commonMistakes: [
+          { wrong: 'I don\'t have some money.', right: 'I don\'t have any money.', explanation: 'В отрицаниях — any.' },
+        ],
+        summary: 'Утверждение → some; отрицание/вопрос → any',
+      },
+      {
+        lang: 'uz',
+        title: 'Some va any',
+        explanation:
+          '"Some" tasdiq gaplarda, "any" inkor va so‘roq gaplarda ishlatiladi. Some — nomalum miqdor; any — umuman yo‘q yoki noma\'lum.',
+        formula: '(+) some | (−/?) any',
+        examples: [
+          { en: 'I have some money.', translation: 'Menda biroz pul bor.' },
+          { en: 'I don\'t have any money.', translation: 'Menda hech pul yo‘q.' },
+          { en: 'Do you have any brothers?', translation: 'Akangiz bormi?' },
+        ],
+        commonMistakes: [
+          { wrong: 'I don\'t have some money.', right: 'I don\'t have any money.', explanation: 'Inkor gaplarda any.' },
+        ],
+        summary: 'Tasdiq → some; inkor/soroq → any',
+      },
+    ],
+  },
+  {
+    slug: 'much-many',
+    order: 19,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Much, many, a lot of',
+        explanation:
+          '"Many" goes with countable nouns (many books), "much" with uncountable nouns (much water). In everyday positive sentences we usually say "a lot of" for both.',
+        formula: 'many + countable | much + uncountable | a lot of + both',
+        examples: [
+          { en: 'How many books do you have?', translation: 'Сколько у тебя книг?' },
+          { en: 'I don\'t have much time.', translation: 'У меня мало времени.' },
+          { en: 'We have a lot of friends.', translation: 'У нас много друзей.' },
+        ],
+        commonMistakes: [
+          { wrong: 'much books', right: 'many books', explanation: 'Books can be counted → many.' },
+          { wrong: 'many water', right: 'much water', explanation: 'Water cannot be counted → much.' },
+        ],
+        summary: 'many + исчисляемые, much + неисчисляемые, a lot of — оба',
+      },
+      {
+        lang: 'ru',
+        title: 'Much, many, a lot of',
+        explanation:
+          '"Many" — с исчисляемыми существительными (many books), "much" — с неисчисляемыми (much water). В обычной речи для обоих чаще говорят "a lot of".',
+        formula: 'many + исчисл. | much + неисчисл. | a lot of + оба',
+        examples: [
+          { en: 'How many books do you have?', translation: 'Сколько у тебя книг?' },
+          { en: 'I don\'t have much time.', translation: 'У меня мало времени.' },
+          { en: 'We have a lot of friends.', translation: 'У нас много друзей.' },
+        ],
+        commonMistakes: [
+          { wrong: 'much books', right: 'many books', explanation: 'Книги можно сосчитать → many.' },
+        ],
+        summary: 'many + исчисляемые, much + неисчисляемые, a lot of — оба',
+      },
+      {
+        lang: 'uz',
+        title: 'Much, many, a lot of',
+        explanation:
+          '"Many" sanaladigan otlar bilan (many books), "much" sanalmaydigan otlar bilan (much water). Kundalik nutqda ikkalasi uchun ham "a lot of" deymiz.',
+        formula: 'many + sanaladigan | much + sanalmaydigan | a lot of + ikkalasi',
+        examples: [
+          { en: 'How many books do you have?', translation: 'Qancha kitobingiz bor?' },
+          { en: 'I don\'t have much time.', translation: 'Vaqtim kam.' },
+          { en: 'We have a lot of friends.', translation: 'Bizda ko‘p do‘st bor.' },
+        ],
+        commonMistakes: [
+          { wrong: 'much books', right: 'many books', explanation: 'Kitoblarni sanash mumkin → many.' },
+        ],
+        summary: 'many + sanaladigan, much + sanalmaydigan, a lot of — ikkalasi',
+      },
+    ],
+  },
+  {
+    slug: 'demonstratives',
+    order: 20,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'This, that, these, those',
+        explanation:
+          'Use "this/these" for things near you and "that/those" for things far away. This/that go with singular nouns; these/those go with plural nouns.',
+        formula: 'near: this (sg), these (pl) | far: that (sg), those (pl)',
+        examples: [
+          { en: 'This is my phone.', translation: 'Это мой телефон.' },
+          { en: 'These are my keys.', translation: 'Это мои ключи.' },
+          { en: 'That building is old.', translation: 'То здание старое.' },
+          { en: 'Those shoes are expensive.', translation: 'Те туфли дорогие.' },
+        ],
+        commonMistakes: [
+          { wrong: 'This are my books.', right: 'These are my books.', explanation: 'Plural → these.' },
+          { wrong: 'That shoes are nice.', right: 'Those shoes are nice.', explanation: 'Plural → those.' },
+        ],
+        summary: 'Близко: this/these; далеко: that/those',
+      },
+      {
+        lang: 'ru',
+        title: 'This, that, these, those',
+        explanation:
+          '"This/these" — для предметов рядом, "that/those" — для далёких. This/that — с единственным числом, these/those — с множественным.',
+        formula: 'рядом: this (ед.), these (мн.) | далеко: that (ед.), those (мн.)',
+        examples: [
+          { en: 'This is my phone.', translation: 'Это мой телефон.' },
+          { en: 'These are my keys.', translation: 'Это мои ключи.' },
+          { en: 'That building is old.', translation: 'То здание старое.' },
+        ],
+        commonMistakes: [
+          { wrong: 'This are my books.', right: 'These are my books.', explanation: 'Множественное число → these.' },
+        ],
+        summary: 'Рядом: this/these; далеко: that/those',
+      },
+      {
+        lang: 'uz',
+        title: 'This, that, these, those',
+        explanation:
+          '"This/these" yaqin narsalar uchun, "that/those" uzoq narsalar uchun. This/that birlikda, these/those ko‘plikda ishlatiladi.',
+        formula: 'yaqin: this (birlik), these (ko‘plik) | uzoq: that (birlik), those (ko‘plik)',
+        examples: [
+          { en: 'This is my phone.', translation: 'Bu mening telefonim.' },
+          { en: 'These are my keys.', translation: 'Bular mening kalitlarim.' },
+          { en: 'That building is old.', translation: 'U bino eski.' },
+        ],
+        commonMistakes: [
+          { wrong: 'This are my books.', right: 'These are my books.', explanation: 'Ko‘plik → these.' },
+        ],
+        summary: 'Yaqin: this/these; uzoq: that/those',
+      },
+    ],
+  },
+  {
+    slug: 'going-to',
+    order: 21,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Going to (future plans)',
+        explanation:
+          'Use "going to" for plans and intentions we decided before speaking, and for predictions based on evidence now. Formula: am/is/are + going to + verb.',
+        formula: 'am/is/are + going to + verb',
+        examples: [
+          { en: 'I am going to visit my grandmother.', translation: 'Я собираюсь навестить бабушку.' },
+          { en: 'We are going to watch a film tonight.', translation: 'Мы собираемся смотреть фильм вечером.' },
+          { en: 'Look at the clouds — it is going to rain.', translation: 'Посмотри на облака — будет дождь.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I going to study.', right: 'I am going to study.', explanation: 'Need "am/is/are" before going to.' },
+          { wrong: 'She going to buy a car.', right: 'She is going to buy a car.', explanation: 'With she use "is".' },
+        ],
+        summary: 'am/is/are + going to + verb — планы и намерения',
+      },
+      {
+        lang: 'ru',
+        title: 'Going to (планы на будущее)',
+        explanation:
+          '"Going to" — для планов и намерений, решённых заранее, и для предсказаний по видимым признакам. Формула: am/is/are + going to + глагол.',
+        formula: 'am/is/are + going to + глагол',
+        examples: [
+          { en: 'I am going to visit my grandmother.', translation: 'Я собираюсь навестить бабушку.' },
+          { en: 'We are going to watch a film tonight.', translation: 'Мы собираемся смотреть фильм вечером.' },
+          { en: 'Look at the clouds — it is going to rain.', translation: 'Посмотри на облака — будет дождь.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I going to study.', right: 'I am going to study.', explanation: 'Нужны am/is/are перед going to.' },
+        ],
+        summary: 'am/is/are + going to + глагол — планы',
+      },
+      {
+        lang: 'uz',
+        title: 'Going to (kelajak rejalari)',
+        explanation:
+          '"Going to" oldindan qaror qilingan rejalar va aniq belgilarga asoslangan bashoratlar uchun. Formula: am/is/are + going to + feil.',
+        formula: 'am/is/are + going to + feil',
+        examples: [
+          { en: 'I am going to visit my grandmother.', translation: 'Men buvimni ko‘rishga bormoqchiman.' },
+          { en: 'We are going to watch a film tonight.', translation: 'Bugun kechqurun film ko‘ramiz.' },
+          { en: 'Look at the clouds — it is going to rain.', translation: 'Bulutlarga qarang — yomg‘ir yog‘adi.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I going to study.', right: 'I am going to study.', explanation: 'going to oldidan am/is/are kerak.' },
+        ],
+        summary: 'am/is/are + going to + feil — rejalar',
+      },
+    ],
+  },
+  {
+    slug: 'should',
+    order: 22,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Should (advice)',
+        explanation:
+          '"Should" gives advice or says what is a good idea. Formula: subject + should + verb. Negative: should not (shouldn\'t). It is the same for all persons.',
+        formula: 'subject + should + verb | shouldn\'t = should not',
+        examples: [
+          { en: 'You should drink more water.', translation: 'Тебе стоит пить больше воды.' },
+          { en: 'We should leave early.', translation: 'Нам лучше уйти рано.' },
+          { en: 'You shouldn\'t smoke here.', translation: 'Здесь нельзя курить.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He shoulds sleep more.', right: 'He should sleep more.', explanation: 'Should never changes: he should, not he shoulds.' },
+          { wrong: 'You should to go.', right: 'You should go.', explanation: 'After should use the base verb, no "to".' },
+        ],
+        summary: 'should + глагол — совет; shouldn\'t — не стоит',
+      },
+      {
+        lang: 'ru',
+        title: 'Should (совет)',
+        explanation:
+          '"Should" даёт совет или говорит, что хорошо бы сделать. Формула: подлежащее + should + глагол. Отрицание: shouldn\'t. Форма одна для всех лиц.',
+        formula: 'подлежащее + should + глагол | shouldn\'t = should not',
+        examples: [
+          { en: 'You should drink more water.', translation: 'Тебе стоит пить больше воды.' },
+          { en: 'We should leave early.', translation: 'Нам лучше уйти рано.' },
+          { en: 'You shouldn\'t smoke here.', translation: 'Здесь нельзя курить.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He shoulds sleep more.', right: 'He should sleep more.', explanation: 'Should не меняется.' },
+          { wrong: 'You should to go.', right: 'You should go.', explanation: 'После should — глагол без to.' },
+        ],
+        summary: 'should + глагол — совет; shouldn\'t — не стоит',
+      },
+      {
+        lang: 'uz',
+        title: 'Should (maslahat)',
+        explanation:
+          '"Should" maslahat yoki nima yaxshi ekanini bildiradi. Formula: ega + should + feil. Inkori: shouldn\'t. Barcha shaxslar uchun bir xil.',
+        formula: 'ega + should + feil | shouldn\'t = should not',
+        examples: [
+          { en: 'You should drink more water.', translation: 'Ko‘proq suv ichganingiz yaxshi.' },
+          { en: 'We should leave early.', translation: 'Erta ketganimiz yaxshi.' },
+          { en: 'You shouldn\'t smoke here.', translation: 'Bu yerda chekish mumkin emas.' },
+        ],
+        commonMistakes: [
+          { wrong: 'He shoulds sleep more.', right: 'He should sleep more.', explanation: 'Should o‘zgarmaydi.' },
+          { wrong: 'You should to go.', right: 'You should go.', explanation: 'should dan keyin to\'siz feil.' },
+        ],
+        summary: 'should + feil — maslahat; shouldn\'t — kerak emas',
+      },
+    ],
+  },
+  {
+    slug: 'comparatives-superlatives',
+    order: 23,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Comparatives and superlatives',
+        explanation:
+          'Comparatives compare two things: short adjectives + -er (taller), long adjectives + more (more beautiful). Superlatives pick the best of a group: the + -est or the most.',
+        formula: 'tall→taller→the tallest | beautiful→more beautiful→the most beautiful',
+        examples: [
+          { en: 'My brother is taller than me.', translation: 'Мой брат выше меня.' },
+          { en: 'This is the biggest house in town.', translation: 'Это самый большой дом в городе.' },
+          { en: 'English is more interesting than math.', translation: 'Английский интереснее математики.' },
+        ],
+        commonMistakes: [
+          { wrong: 'more taller', right: 'taller', explanation: 'Short adjectives take -er, not "more".' },
+          { wrong: 'the most tall', right: 'the tallest', explanation: 'Short adjectives take -est.' },
+        ],
+        summary: '-er/more для сравнения двух; the -est/the most для группы',
+      },
+      {
+        lang: 'ru',
+        title: 'Сравнительная и превосходная степень',
+        explanation:
+          'Сравнительная степень сравнивает два предмета: короткие прилагательные + -er (taller), длинные + more (more beautiful). Превосходная выбирает лучший в группе: the + -est или the most.',
+        formula: 'tall→taller→the tallest | beautiful→more beautiful→the most beautiful',
+        examples: [
+          { en: 'My brother is taller than me.', translation: 'Мой брат выше меня.' },
+          { en: 'This is the biggest house in town.', translation: 'Это самый большой дом в городе.' },
+          { en: 'English is more interesting than math.', translation: 'Английский интереснее математики.' },
+        ],
+        commonMistakes: [
+          { wrong: 'more taller', right: 'taller', explanation: 'Короткие прилагательные — с -er.' },
+          { wrong: 'the most tall', right: 'the tallest', explanation: 'Короткие прилагательные — с -est.' },
+        ],
+        summary: '-er/more для двух; the -est/the most для группы',
+      },
+      {
+        lang: 'uz',
+        title: 'Qiyosiy va ortiqcha daraja',
+        explanation:
+          'Qiyosiy daraja ikki narsani solishtiradi: qisqa sifatlar + -er (taller), uzun sifatlar + more (more beautiful). Ortirma daraja guruhdagi eng yaxshisini tanlaydi: the + -est yoki the most.',
+        formula: 'tall→taller→the tallest | beautiful→more beautiful→the most beautiful',
+        examples: [
+          { en: 'My brother is taller than me.', translation: 'Akam mendan bo‘yi balandroq.' },
+          { en: 'This is the biggest house in town.', translation: 'Bu shahardagi eng katta uy.' },
+          { en: 'English is more interesting than math.', translation: 'Ingliz tili matematikadan qiziqarliroq.' },
+        ],
+        commonMistakes: [
+          { wrong: 'more taller', right: 'taller', explanation: 'Qisqa sifatlarga -er qo‘shiladi.' },
+          { wrong: 'the most tall', right: 'the tallest', explanation: 'Qisqa sifatlarga -est qo‘shiladi.' },
+        ],
+        summary: '-er/more ikkita narsa uchun; the -est/the most guruh uchun',
+      },
+    ],
+  },
+  {
+    slug: 'imperatives',
+    order: 24,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Imperatives (commands and requests)',
+        explanation:
+          'Imperatives give orders or make requests. They use the base verb with no subject: "Sit down!", "Open the window, please." Negative: don\'t + verb.',
+        formula: 'Verb! | Don\'t + verb | please = softer',
+        examples: [
+          { en: 'Open the window, please.', translation: 'Открой окно, пожалуйста.' },
+          { en: 'Don\'t be late!', translation: 'Не опаздывай!' },
+          { en: 'Listen to the teacher.', translation: 'Слушай учителя.' },
+        ],
+        commonMistakes: [
+          { wrong: 'You open the door.', right: 'Open the door.', explanation: 'Commands have no subject "you".' },
+          { wrong: 'Don\'t to smoke.', right: 'Don\'t smoke.', explanation: 'After don\'t use the base verb, no "to".' },
+        ],
+        summary: 'Глагол без подлежащего — команда; don\'t + глагол — запрет',
+      },
+      {
+        lang: 'ru',
+        title: 'Повелительное наклонение (команды и просьбы)',
+        explanation:
+          'Императивы дают приказы или просьбы. Используется начальная форма глагола без подлежащего: "Sit down!", "Open the window, please." Отрицание: don\'t + глагол.',
+        formula: 'Глагол! | Don\'t + глагол | please = мягче',
+        examples: [
+          { en: 'Open the window, please.', translation: 'Открой окно, пожалуйста.' },
+          { en: 'Don\'t be late!', translation: 'Не опаздывай!' },
+          { en: 'Listen to the teacher.', translation: 'Слушай учителя.' },
+        ],
+        commonMistakes: [
+          { wrong: 'You open the door.', right: 'Open the door.', explanation: 'В команде нет "you".' },
+          { wrong: 'Don\'t to smoke.', right: 'Don\'t smoke.', explanation: 'После don\'t — глагол без to.' },
+        ],
+        summary: 'Глагол без подлежащего — команда; don\'t + глагол — запрет',
+      },
+      {
+        lang: 'uz',
+        title: 'Buyruq mayli (buyruqlar va iltimoslar)',
+        explanation:
+          'Buyruq mayli buyruq yoki iltimos beradi. Egasiz asosiy feil ishlatiladi: "Sit down!", "Open the window, please." Inkori: don\'t + feil.',
+        formula: 'Feil! | Don\'t + feil | please = yumshoq',
+        examples: [
+          { en: 'Open the window, please.', translation: 'Iltimos, derazani oching.' },
+          { en: 'Don\'t be late!', translation: 'Kechikmang!' },
+          { en: 'Listen to the teacher.', translation: 'O‘qituvchini tinglang.' },
+        ],
+        commonMistakes: [
+          { wrong: 'You open the door.', right: 'Open the door.', explanation: 'Buyruqda "you" bo‘lmaydi.' },
+          { wrong: 'Don\'t to smoke.', right: 'Don\'t smoke.', explanation: 'don\'t dan keyin to\'siz feil.' },
+        ],
+        summary: 'Egasiz feil — buyruq; don\'t + feil — taqiqlash',
+      },
+    ],
+  },
+  {
+    slug: 'conjunctions',
+    order: 25,
+    level: 'A1',
+    translations: [
+      {
+        lang: 'en',
+        title: 'Basic conjunctions (and, but, because, so)',
+        explanation:
+          'Conjunctions join words and sentences. "And" adds, "but" shows contrast, "because" gives a reason, "so" shows a result. "Or" offers a choice.',
+        formula: 'A and B | A, but B | because + reason | so + result',
+        examples: [
+          { en: 'I like tea and coffee.', translation: 'Я люблю чай и кофе.' },
+          { en: 'She is small but strong.', translation: 'Она маленькая, но сильная.' },
+          { en: 'I stayed home because it rained.', translation: 'Я остался дома, потому что шёл дождь.' },
+          { en: 'It was late, so I went to bed.', translation: 'Было поздно, поэтому я лёг спать.' },
+        ],
+        commonMistakes: [
+          { wrong: 'I like tea, and I like coffee → comma misuse is fine, but avoid "because...so" together', right: 'I stayed home because it rained.', explanation: 'Don\'t use "because" and "so" in the same sentence.' },
+          { wrong: 'I am tired but I go to bed.', right: 'I am tired, so I go to bed.', explanation: 'Use "so" for results, "but" for contrast.' },
+        ],
+        summary: 'and — добавление, but — контраст, because — причина, so — результат',
+      },
+      {
+        lang: 'ru',
+        title: 'Базовые союзы (and, but, because, so)',
+        explanation:
+          'Союзы соединяют слова и предложения. "And" добавляет, "but" показывает контраст, "because" называет причину, "so" — результат. "Or" предлагает выбор.',
+        formula: 'A and B | A, but B | because + причина | so + результат',
+        examples: [
+          { en: 'I like tea and coffee.', translation: 'Я люблю чай и кофе.' },
+          { en: 'She is small but strong.', translation: 'Она маленькая, но сильная.' },
+          { en: 'I stayed home because it rained.', translation: 'Я остался дома, потому что шёл дождь.' },
+          { en: 'It was late, so I went to bed.', translation: 'Было поздно, поэтому я лёг спать.' },
+        ],
+        commonMistakes: [
+          { wrong: 'because... so together', right: 'because it rained', explanation: 'Не используйте because и so в одном предложении.' },
+        ],
+        summary: 'and — добавление, but — контраст, because — причина, so — результат',
+      },
+      {
+        lang: 'uz',
+        title: 'Asosiy bog\'lovchilar (and, but, because, so)',
+        explanation:
+          'Bog\'lovchilar so\'z va gaplarni bog\'laydi. "And" qo\'shadi, "but" qarama-qarshilik, "because" sabab, "so" natija. "Or" tanlov taklif qiladi.',
+        formula: 'A and B | A, but B | because + sabab | so + natija',
+        examples: [
+          { en: 'I like tea and coffee.', translation: 'Men choy va qahvani yoqtiraman.' },
+          { en: 'She is small but strong.', translation: 'U kichkina, lekin kuchli.' },
+          { en: 'I stayed home because it rained.', translation: 'Yomg\'ir yoqqani uchun uyda qoldim.' },
+          { en: 'It was late, so I went to bed.', translation: 'Kech bo\'lgani uchun uxlashga bordim.' },
+        ],
+        commonMistakes: [
+          { wrong: 'because... so birga', right: 'because it rained', explanation: 'because va so\'ni bir gapda ishlatmang.' },
+        ],
+        summary: 'and — qo\'shish, but — qarama-qarshilik, because — sabab, so — natija',
+      },
+    ],
+  },
 ];

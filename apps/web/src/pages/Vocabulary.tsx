@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
-import { Volume2, BookmarkPlus, Search, Check, BookMarked, RotateCcw } from 'lucide-react';
+import { memoryHintText } from '../lib/memory';
+import { Volume2, BookmarkPlus, Search, Check, BookMarked, RotateCcw, Lightbulb } from 'lucide-react';
 
 function speak(text: string) {
   if (!('speechSynthesis' in window)) return;
@@ -82,6 +83,15 @@ export function Vocabulary() {
                 <div className="font-bold">{w.word} {w.ipa && <span className="text-xs text-slate-400 font-normal">{w.ipa}</span>}</div>
                 <div className="text-sm text-primary-700 dark:text-primary-300 font-medium">{w.translation}</div>
                 {w.example && <div className="text-xs text-slate-500 mt-1 italic">{w.example}</div>}
+                {(() => {
+                  const hint = memoryHintText(w.memoryHint, i18n.language);
+                  return hint ? (
+                    <div className="text-xs text-amber-700 dark:text-amber-300 mt-1.5 flex gap-1.5">
+                      <Lightbulb size={13} className="shrink-0 mt-0.5" />
+                      <span>{hint}</span>
+                    </div>
+                  ) : null;
+                })()}
               </div>
               <button
                 onClick={() => addWord.mutate(w.id)}

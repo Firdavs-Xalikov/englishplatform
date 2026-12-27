@@ -695,6 +695,7 @@ export class ProgressController {
         ipa: d.vocabulary.ipa,
         audioUrl: d.vocabulary.audioUrl,
         category: d.vocabulary.category,
+        memoryHint: d.vocabulary.memoryHint,
         example: d.vocabulary.example,
         translation: vt?.translation ?? '',
         exampleTranslation: vt?.exampleTranslation ?? null,

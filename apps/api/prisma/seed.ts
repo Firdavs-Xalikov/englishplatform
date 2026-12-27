@@ -1,10 +1,11 @@
 import { PrismaClient, ExerciseType, ContentStatus, ItemType } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { VOCAB } from './seed/vocab-data';
+import { MEMORY_HINTS } from './seed/memory-data';
 import { GRAMMAR } from './seed/grammar-data';
 import { FACTS } from './seed/facts-data';
 import { PREREQUISITES } from '../src/adaptive/prereqs';
-import { EXTRA_COURSES } from './seed/curriculum';
+import { EXTRA_COURSES, A0A1_EXTRA_WORLDS } from './seed/curriculum';
 import type { WorldSpec } from './seed/lib';
 
 const prisma = new PrismaClient();
@@ -710,7 +711,7 @@ async function main() {
   });
 
   // worlds + lessons (legacy A0-A1 course)
-  await seedWorlds(course.id, WORLDS);
+  await seedWorlds(course.id, [...WORLDS, ...A0A1_EXTRA_WORLDS]);
 
   // additional level courses A2-C2 (grammar studio + thematic units)
   const levelCourseIds = new Map<string, string>();
@@ -783,9 +784,20 @@ async function main() {
             create: { vocabularyId: existing.id, lang, translation },
           });
         }
+        const hint = MEMORY_HINTS[en.toLowerCase()];
+        if (hint) {
+          await prisma.vocabulary.update({
+            where: { id: existing.id },
+            data: { memoryHint: JSON.stringify({ en: hint[0], ru: hint[1], uz: hint[2] }) },
+          });
+        }
         continue;
       }
       const ipa = simpleIpa(en);
+      const hint = MEMORY_HINTS[en.toLowerCase()];
+      const memoryHint = hint
+        ? JSON.stringify({ en: hint[0], ru: hint[1], uz: hint[2] })
+        : null;
       await prisma.vocabulary.create({
         data: {
           word: en,
@@ -793,6 +805,7 @@ async function main() {
           ipa,
           category,
           difficulty: 1,
+          memoryHint,
           status: 'PUBLISHED',
           translations: {
             create: [

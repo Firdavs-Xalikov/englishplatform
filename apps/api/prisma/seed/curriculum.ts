@@ -609,3 +609,54 @@ export const EXTRA_COURSES: CourseSpec[] = (['A2', 'B1', 'B2', 'C1', 'C2'] as co
   };
 });
 
+
+// ---------- A0/A1 grammar studio (appended to the legacy course) ----------
+// Focused lessons generated from the extended A1 GrammarTopic set —
+// topics not already covered by the thematic worlds above.
+
+const A1_STUDIO_1 = [
+  'object-pronouns',
+  'contractions',
+  'possessives',
+  'some-any',
+  'much-many',
+  'demonstratives',
+];
+const A1_STUDIO_2 = [
+  'going-to',
+  'should',
+  'comparatives-superlatives',
+  'imperatives',
+  'conjunctions',
+];
+
+const studioLesson = (slug: string, order: number): LessonSpec => {
+  const g = GRAMMAR.find((x) => x.slug === slug);
+  if (!g) throw new Error(`grammar topic missing: ${slug}`);
+  return grammarLesson(g, order);
+};
+
+export const A0A1_EXTRA_WORLDS: WorldSpec[] = [
+  {
+    slug: 'a1-grammar-core',
+    order: 7,
+    title: ['A1 Grammar Studio I', 'Грамматика A1 I', 'A1 grammatika studiyasi I'],
+    desc: [
+      'Core A1 grammar: pronouns, contractions, possession, quantity words and demonstratives.',
+      'Основная грамматика A1: местоимения, сокращения, принадлежность, количество и указательные слова.',
+      'Asosiy A1 grammatika: olmoshlar, qisqartmalar, egalik, miqdor so‘zlari va ko‘rsatish olmoshlari.',
+    ],
+    lessons: A1_STUDIO_1.map((s, i) => studioLesson(s, i + 1)),
+  },
+  {
+    slug: 'a1-grammar-extended',
+    order: 8,
+    title: ['A1 Grammar Studio II', 'Грамматика A1 II', 'A1 grammatika studiyasi II'],
+    desc: [
+      'Extended A1 grammar: future plans, advice, comparisons, commands and connectors.',
+      'Расширенная грамматика A1: планы, советы, сравнения, команды и связки.',
+      'Kengaytirilgan A1 grammatika: rejalar, maslahatlar, taqqoslash, buyruqlar va bog‘lovchilar.',
+    ],
+    lessons: A1_STUDIO_2.map((s, i) => studioLesson(s, i + 1)),
+  },
+];

@@ -60,3 +60,18 @@ export function prerequisitesOf(topic: {
     ? topic.prerequisiteSlugs
     : (PREREQUISITES[topic.slug] ?? []);
 }
+
+// A1 extension topics (seeded with the expanded beginner curriculum)
+Object.assign(PREREQUISITES, {
+  'object-pronouns': ['subject-pronouns'],
+  contractions: ['verb-to-be', 'present-simple'],
+  possessives: ['subject-pronouns'],
+  'some-any': ['articles'],
+  'much-many': ['articles', 'countable-uncountable'],
+  demonstratives: ['articles', 'plural-nouns'],
+  'going-to': ['present-simple'],
+  should: ['can-cannot', 'present-simple'],
+  'comparatives-superlatives': ['present-simple'],
+  imperatives: ['present-simple'],
+  conjunctions: ['present-simple'],
+});
